@@ -21,13 +21,13 @@ Super Admin password changed.
   sessions: 0 revoked
 
 Sign in at https://vpn.example.com/login
---- PASS: TestResetAdminChangesThePassword (0.82s)
+--- PASS: TestResetAdminChangesThePassword (0.57s)
 === RUN   TestResetAdminDryRunChangesNothing
-[dry-run] would set a new password for the Super Admin in /tmp/TestResetAdminDryRunChangesNothing3806313575/001/lib/veylix.db
+[dry-run] would set a new password for the Super Admin in /tmp/TestResetAdminDryRunChangesNothing46749477/001/lib/veylix.db
 [dry-run] would revoke every existing session
---- PASS: TestResetAdminDryRunChangesNothing (0.29s)
+--- PASS: TestResetAdminDryRunChangesNothing (0.26s)
 === RUN   TestResetAdminRejectsAWeakPassword
---- PASS: TestResetAdminRejectsAWeakPassword (0.51s)
+--- PASS: TestResetAdminRejectsAWeakPassword (0.18s)
 === RUN   TestResetAdminMatchesEmailCaseInsensitively
 
 ==> [3] reset the password
@@ -39,9 +39,9 @@ Super Admin password changed.
   sessions: 0 revoked
 
 Sign in at https:///login
---- PASS: TestResetAdminMatchesEmailCaseInsensitively (0.54s)
+--- PASS: TestResetAdminMatchesEmailCaseInsensitively (0.32s)
 === RUN   TestResetAdminRefusesAnEmailThatIsNotTheSuperAdmin
---- PASS: TestResetAdminRefusesAnEmailThatIsNotTheSuperAdmin (0.26s)
+--- PASS: TestResetAdminRefusesAnEmailThatIsNotTheSuperAdmin (0.24s)
 === RUN   TestResetAdminRefusesWithoutADatabase
 --- PASS: TestResetAdminRefusesWithoutADatabase (0.00s)
 === RUN   TestDNSProviderFor
@@ -81,7 +81,7 @@ Sign in at https:///login
 === RUN   TestFingerprintNeverRevealsTheValue
 --- PASS: TestFingerprintNeverRevealsTheValue (0.00s)
 === RUN   TestStatusReportsNotInstalledWithoutWritingAnything
-status:      NOT INSTALLED (/tmp/TestStatusReportsNotInstalledWithoutWritingAnything4124345518/001/bin/veylixd)
+status:      NOT INSTALLED (/tmp/TestStatusReportsNotInstalledWithoutWritingAnything2972563160/001/bin/veylixd)
              run install.sh to install, or check VEYLIX_BIN_DIR
 --- PASS: TestStatusReportsNotInstalledWithoutWritingAnything (0.01s)
 === RUN   TestStatusJSONCarriesEveryField
@@ -94,15 +94,15 @@ status:      NOT INSTALLED (/tmp/TestStatusReportsNotInstalledWithoutWritingAnyt
 [dry-run] systemctl disable --now veylixd
 
 ==> [6] remove unit and binaries
-[dry-run] rm -f /tmp/TestDryRunUninstallDeletesNothing609402959/001/etc/veylixd.service
-[dry-run] rm -f /tmp/TestDryRunUninstallDeletesNothing609402959/001/bin/veylixd
+[dry-run] rm -f /tmp/TestDryRunUninstallDeletesNothing34251812/001/etc/veylixd.service
+[dry-run] rm -f /tmp/TestDryRunUninstallDeletesNothing34251812/001/bin/veylixd
 [dry-run] systemctl daemon-reload
 
 ==> [7] done
 Service removed. Preserved:
-  /tmp/TestDryRunUninstallDeletesNothing609402959/001/lib  (database + keys)
-  /tmp/TestDryRunUninstallDeletesNothing609402959/001/etc
-  /tmp/TestDryRunUninstallDeletesNothing609402959/001/backups  (backups)
+  /tmp/TestDryRunUninstallDeletesNothing34251812/001/lib  (database + keys)
+  /tmp/TestDryRunUninstallDeletesNothing34251812/001/etc
+  /tmp/TestDryRunUninstallDeletesNothing34251812/001/backups  (backups)
 
 Re-install with install.sh; it refuses while the database exists.
 To delete everything, including the data: vpn-platformctl uninstall --purge-data
@@ -111,10 +111,10 @@ Removing Veylix never deletes a 3X-UI client (D-027.3).
 === RUN   TestDryRunPurgeDeletesNothing
 
 This will PERMANENTLY DELETE:
-  /tmp/TestDryRunPurgeDeletesNothing2726308498/001/lib  (the database)
-  /tmp/TestDryRunPurgeDeletesNothing2726308498/001/etc  (both keys)
-  /tmp/TestDryRunPurgeDeletesNothing2726308498/001/backups  (every backup)
-  the "vpn.example.com" block in /tmp/TestDryRunPurgeDeletesNothing2726308498/001/etc/Caddyfile
+  /tmp/TestDryRunPurgeDeletesNothing1490826647/001/lib  (the database)
+  /tmp/TestDryRunPurgeDeletesNothing1490826647/001/etc  (both keys)
+  /tmp/TestDryRunPurgeDeletesNothing1490826647/001/backups  (every backup)
+  the "vpn.example.com" block in /tmp/TestDryRunPurgeDeletesNothing1490826647/001/etc/Caddyfile
   the veylix service account
 It will NOT delete any client from 3X-UI.
 
@@ -127,14 +127,14 @@ It will NOT delete any client from 3X-UI.
 [dry-run] systemctl daemon-reload
 
 ==> [10] purge data
-[dry-run] rm -rf /tmp/TestDryRunPurgeDeletesNothing2726308498/001/lib
-[dry-run] rm -rf /tmp/TestDryRunPurgeDeletesNothing2726308498/001/etc
+[dry-run] rm -rf /tmp/TestDryRunPurgeDeletesNothing1490826647/001/lib
+[dry-run] rm -rf /tmp/TestDryRunPurgeDeletesNothing1490826647/001/etc
 
 ==> [11] purge backups
-[dry-run] rm -rf /tmp/TestDryRunPurgeDeletesNothing2726308498/001/backups
+[dry-run] rm -rf /tmp/TestDryRunPurgeDeletesNothing1490826647/001/backups
 
 ==> [12] remove the caddy block
-vpn-platformctl: SKIPPED: remove the caddy block - no Caddyfile at /tmp/TestDryRunPurgeDeletesNothing2726308498/001/etc/Caddyfile
+vpn-platformctl: SKIPPED: remove the caddy block - no Caddyfile at /tmp/TestDryRunPurgeDeletesNothing1490826647/001/etc/Caddyfile
 
 ==> [13] remove the service account
 [dry-run] userdel veylix ; groupdel veylix
@@ -167,22 +167,22 @@ vpn-platformctl: WARNING: could not stop veylixd: systemctl disable --now veylix
 Failed to disable unit: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
 
 ==> [16] remove unit and binaries
-removed /tmp/TestUninstallPreservesDataByDefault1402458239/001/etc/veylixd.service
-removed /tmp/TestUninstallPreservesDataByDefault1402458239/001/bin/veylixd
-removed /tmp/TestUninstallPreservesDataByDefault1402458239/001/bin/veylixd.prev
+removed /tmp/TestUninstallPreservesDataByDefault872508551/001/etc/veylixd.service
+removed /tmp/TestUninstallPreservesDataByDefault872508551/001/bin/veylixd
+removed /tmp/TestUninstallPreservesDataByDefault872508551/001/bin/veylixd.prev
 vpn-platformctl: WARNING: daemon-reload failed: systemctl daemon-reload: exit status 1
 Reload daemon failed: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.
 
 ==> [17] done
 Service removed. Preserved:
-  /tmp/TestUninstallPreservesDataByDefault1402458239/001/lib  (database + keys)
-  /tmp/TestUninstallPreservesDataByDefault1402458239/001/etc
-  /tmp/TestUninstallPreservesDataByDefault1402458239/001/backups  (backups)
+  /tmp/TestUninstallPreservesDataByDefault872508551/001/lib  (database + keys)
+  /tmp/TestUninstallPreservesDataByDefault872508551/001/etc
+  /tmp/TestUninstallPreservesDataByDefault872508551/001/backups  (backups)
 
 Re-install with install.sh; it refuses while the database exists.
 To delete everything, including the data: vpn-platformctl uninstall --purge-data
 Removing Veylix never deletes a 3X-UI client (D-027.3).
---- PASS: TestUninstallPreservesDataByDefault (0.32s)
+--- PASS: TestUninstallPreservesDataByDefault (0.02s)
 === RUN   TestPurgeRefusesWithoutAConfiguredDomain
 --- PASS: TestPurgeRefusesWithoutAConfiguredDomain (0.00s)
 === RUN   TestVerifyChecksumAcceptsAndRejects
@@ -199,9 +199,9 @@ checksum ok: veylixd-linux-amd64 (a11a4045c89f...)
 === RUN   TestRepairDryRunTouchesNothing
 
 ==> [18] configuration
-environment file present: /tmp/TestRepairDryRunTouchesNothing1504899922/001/etc/veylix.env
-vpn-platformctl: WARNING: /tmp/TestRepairDryRunTouchesNothing1504899922/001/etc/veylixd.service is missing; re-install the unit with install.sh
-repair does not write to /tmp/TestRepairDryRunTouchesNothing1504899922/001/lib or /tmp/TestRepairDryRunTouchesNothing1504899922/001/etc
+environment file present: /tmp/TestRepairDryRunTouchesNothing358781896/001/etc/veylix.env
+vpn-platformctl: WARNING: /tmp/TestRepairDryRunTouchesNothing358781896/001/etc/veylixd.service is missing; re-install the unit with install.sh
+repair does not write to /tmp/TestRepairDryRunTouchesNothing358781896/001/lib or /tmp/TestRepairDryRunTouchesNothing358781896/001/etc
 
 ==> [19] systemd reload
 [dry-run] systemctl daemon-reload
@@ -226,10 +226,10 @@ vpn-platformctl: WARNING: the running service is not readable: cannot reach http
 vpn-platformctl: WARNING: the running service is not readable: cannot reach http://127.0.0.1:1: Get "http://127.0.0.1:1/api/ready": dial tcp 127.0.0.1:1: connect: connection refused
 
 ==> [24] backup
-[dry-run] bash /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing1363331269/002/veylix-backup.sh backup
+[dry-run] bash /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing856903583/002/veylix-backup.sh backup
 
 ==> [25] swap the previous binary back
-[dry-run] install -m 0755 /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing1363331269/001/bin/veylixd.prev /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing1363331269/001/bin/veylixd
+[dry-run] install -m 0755 /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing856903583/001/bin/veylixd.prev /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing856903583/001/bin/veylixd
 
 ==> [26] restart
 [dry-run] systemctl restart veylixd
@@ -237,9 +237,9 @@ vpn-platformctl: WARNING: the running service is not readable: cannot reach http
 ==> [27] readiness
 [dry-run] would wait for http://127.0.0.1:1/api/ready
 
-rollback complete; the previous binary is kept at /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing1363331269/001/bin/veylixd.prev
+rollback complete; the previous binary is kept at /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing856903583/001/bin/veylixd.prev
 no backup directory was reported, so nothing was restored. If the database
-was migrated, restore one explicitly: vpn-platformctl restore /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing1363331269/001/backups/<timestamp>
+was migrated, restore one explicitly: vpn-platformctl restore /tmp/TestRollbackDryRunPrintsTheBackupAndChangesNothing856903583/001/backups/<timestamp>
 --- PASS: TestRollbackDryRunPrintsTheBackupAndChangesNothing (0.00s)
 === RUN   TestRollbackBackupFailureStopsBeforeTheSwap
 
@@ -255,10 +255,10 @@ veylix-backup: disk full
 vpn-platformctl: WARNING: the running service is not readable: cannot reach http://127.0.0.1:1: Get "http://127.0.0.1:1/api/ready": dial tcp 127.0.0.1:1: connect: connection refused
 
 ==> [31] backup
-[dry-run] bash /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook2340260778/002/veylix-backup.sh backup
+[dry-run] bash /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook4000351608/002/veylix-backup.sh backup
 
 ==> [32] swap the previous binary back
-[dry-run] install -m 0755 /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook2340260778/001/bin/veylixd.prev /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook2340260778/001/bin/veylixd
+[dry-run] install -m 0755 /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook4000351608/001/bin/veylixd.prev /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook4000351608/001/bin/veylixd
 
 ==> [33] restart
 [dry-run] systemctl restart veylixd
@@ -266,9 +266,9 @@ vpn-platformctl: WARNING: the running service is not readable: cannot reach http
 ==> [34] readiness
 [dry-run] would wait for http://127.0.0.1:1/api/ready
 
-rollback complete; the previous binary is kept at /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook2340260778/001/bin/veylixd.prev
+rollback complete; the previous binary is kept at /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook4000351608/001/bin/veylixd.prev
 no backup directory was reported, so nothing was restored. If the database
-was migrated, restore one explicitly: vpn-platformctl restore /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook2340260778/001/backups/<timestamp>
+was migrated, restore one explicitly: vpn-platformctl restore /tmp/TestRollbackRestoreDefaultsToTheBackupItJustTook4000351608/001/backups/<timestamp>
 --- PASS: TestRollbackRestoreDefaultsToTheBackupItJustTook (0.00s)
 === RUN   TestRollbackSkipBackupIsDeliberateAndAllowed
 
@@ -279,7 +279,7 @@ vpn-platformctl: WARNING: the running service is not readable: cannot reach http
 vpn-platformctl: WARNING: --skip-backup was passed: the state being replaced is NOT backed up
 
 ==> [37] swap the previous binary back
-[dry-run] install -m 0755 /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed1625921241/001/bin/veylixd.prev /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed1625921241/001/bin/veylixd
+[dry-run] install -m 0755 /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed2393534946/001/bin/veylixd.prev /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed2393534946/001/bin/veylixd
 
 ==> [38] restart
 [dry-run] systemctl restart veylixd
@@ -287,9 +287,9 @@ vpn-platformctl: WARNING: --skip-backup was passed: the state being replaced is 
 ==> [39] readiness
 [dry-run] would wait for http://127.0.0.1:1/api/ready
 
-rollback complete; the previous binary is kept at /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed1625921241/001/bin/veylixd.prev
+rollback complete; the previous binary is kept at /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed2393534946/001/bin/veylixd.prev
 no backup directory was reported, so nothing was restored. If the database
-was migrated, restore one explicitly: vpn-platformctl restore /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed1625921241/001/backups/<timestamp>
+was migrated, restore one explicitly: vpn-platformctl restore /tmp/TestRollbackSkipBackupIsDeliberateAndAllowed2393534946/001/backups/<timestamp>
 --- PASS: TestRollbackSkipBackupIsDeliberateAndAllowed (0.00s)
 === RUN   TestBackupDirFromOutputOnlyTrustsTheConfiguredRoot
 --- PASS: TestBackupDirFromOutputOnlyTrustsTheConfiguredRoot (0.00s)
@@ -316,8 +316,7 @@ status:      NOT INSTALLED (/usr/local/bin/veylixd)
 vpn-platformctl dev doctor (GOOS=linux GOARCH=amd64)
 FAIL  veylixd installed
       -> install it at /usr/local/bin/veylixd, or set VEYLIX_BIN_DIR
-FAIL  veylixd.prev kept for rollback
-      -> no previous binary yet: the first update will create one
+vpn-platformctl: SKIPPED: veylixd.prev kept for rollback - none yet: the first 'vpn-platformctl update' creates it (rollback is unavailable until then)
 FAIL  backup script present
       -> expected /etc/veylix/deploy/veylix-backup.sh; it ships in the release bundle as deploy/veylix-backup.sh - set VEYLIX_DEPLOY_DIR (or re-install). Without it BOTH update and rollback refuse to run
 FAIL  database present
@@ -373,7 +372,7 @@ Removing Veylix never deletes a 3X-UI client (D-027.3).
 === RUN   TestAppPort/an_empty_file_falls_back
 === RUN   TestAppPort/the_key_absent_falls_back
 === RUN   TestAppPort/a_missing_env_file_falls_back
---- PASS: TestAppPort (0.01s)
+--- PASS: TestAppPort (0.00s)
     --- PASS: TestAppPort/a_non-default_port_is_honoured (0.00s)
     --- PASS: TestAppPort/the_default_port_is_read,_not_assumed (0.00s)
     --- PASS: TestAppPort/other_keys_do_not_confuse_it (0.00s)
@@ -432,6 +431,36 @@ version: v1.3.0
 
 ==> [50] backup
 --- PASS: TestUpdateUpgradeIsNotTreatedAsDowngrade (0.00s)
+=== RUN   TestLoadEnvFile
+--- PASS: TestLoadEnvFile (0.00s)
+=== RUN   TestLoadEnvFileDoesNotOverrideTheEnvironment
+--- PASS: TestLoadEnvFileDoesNotOverrideTheEnvironment (0.00s)
+=== RUN   TestLoadEnvFileMissingIsNotAnError
+--- PASS: TestLoadEnvFileMissingIsNotAnError (0.00s)
+=== RUN   TestRepoSlugIsNeverAPlaceholder
+=== RUN   TestRepoSlugIsNeverAPlaceholder/the_built-in_default_is_a_real_owner/name
+=== RUN   TestRepoSlugIsNeverAPlaceholder/VEYLIX_REPO_overrides_the_default
+--- PASS: TestRepoSlugIsNeverAPlaceholder (0.00s)
+    --- PASS: TestRepoSlugIsNeverAPlaceholder/the_built-in_default_is_a_real_owner/name (0.00s)
+    --- PASS: TestRepoSlugIsNeverAPlaceholder/VEYLIX_REPO_overrides_the_default (0.00s)
+=== RUN   TestDoctorReportsMissingPrevAsSkipped
+vpn-platformctl dev doctor (GOOS=linux GOARCH=amd64)
+ok    veylixd installed
+FAIL  backup script present
+      -> expected /etc/veylix/deploy/veylix-backup.sh; it ships in the release bundle as deploy/veylix-backup.sh - set VEYLIX_DEPLOY_DIR (or re-install). Without it BOTH update and rollback refuse to run
+ok    database present
+ok    enc.key present
+ok    session.key present
+ok    environment file present
+ok    systemd unit present
+FAIL  service active
+      -> start it with: systemctl start veylixd
+FAIL  readiness
+      -> cannot reach http://127.0.0.1:8080: Get "http://127.0.0.1:8080/api/ready": dial tcp 127.0.0.1:8080: connect: connection refused
+
+--- PASS: TestDoctorReportsMissingPrevAsSkipped (0.01s)
+=== RUN   TestDoctorStillFailsOnARealProblem
+--- PASS: TestDoctorStillFailsOnARealProblem (0.01s)
 === RUN   TestVersionsReadsTheReleaseFeed
 {
   "installed": "dev",
@@ -457,10 +486,10 @@ version: v1.3.0
 === RUN   TestDryRunPurgeTouchesNothingOutsideTheTree
 
 This will PERMANENTLY DELETE:
-  /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/lib  (the database)
-  /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/etc  (both keys)
-  /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/backups  (every backup)
-  the "vpn.example.com" block in /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/etc/Caddyfile
+  /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/lib  (the database)
+  /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/etc  (both keys)
+  /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/backups  (every backup)
+  the "vpn.example.com" block in /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/etc/Caddyfile
   the veylix service account
 It will NOT delete any client from 3X-UI.
 
@@ -473,14 +502,14 @@ It will NOT delete any client from 3X-UI.
 [dry-run] systemctl daemon-reload
 
 ==> [53] purge data
-[dry-run] rm -rf /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/lib
-[dry-run] rm -rf /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/etc
+[dry-run] rm -rf /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/lib
+[dry-run] rm -rf /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/etc
 
 ==> [54] purge backups
-[dry-run] rm -rf /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/backups
+[dry-run] rm -rf /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/backups
 
 ==> [55] remove the caddy block
-[dry-run] would delete the "vpn.example.com" block from /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3542470939/001/etc/Caddyfile
+[dry-run] would delete the "vpn.example.com" block from /tmp/TestDryRunPurgeTouchesNothingOutsideTheTree3547827713/001/etc/Caddyfile
 [dry-run] caddy validate + systemctl reload caddy
 
 ==> [56] remove the service account
@@ -510,10 +539,10 @@ It will NOT delete any client from 3X-UI.
 === RUN   TestPurgeRemovesBackupsToo
 
 This will PERMANENTLY DELETE:
-  /tmp/TestPurgeRemovesBackupsToo1127012410/001/lib  (the database)
-  /tmp/TestPurgeRemovesBackupsToo1127012410/001/etc  (both keys)
-  /tmp/TestPurgeRemovesBackupsToo1127012410/001/backups  (every backup)
-  the "vpn.example.com" block in /tmp/TestPurgeRemovesBackupsToo1127012410/001/etc/Caddyfile
+  /tmp/TestPurgeRemovesBackupsToo3273957640/001/lib  (the database)
+  /tmp/TestPurgeRemovesBackupsToo3273957640/001/etc  (both keys)
+  /tmp/TestPurgeRemovesBackupsToo3273957640/001/backups  (every backup)
+  the "vpn.example.com" block in /tmp/TestPurgeRemovesBackupsToo3273957640/001/etc/Caddyfile
   the veylix service account
 It will NOT delete any client from 3X-UI.
 
@@ -526,14 +555,14 @@ It will NOT delete any client from 3X-UI.
 [dry-run] systemctl daemon-reload
 
 ==> [60] purge data
-[dry-run] rm -rf /tmp/TestPurgeRemovesBackupsToo1127012410/001/lib
-[dry-run] rm -rf /tmp/TestPurgeRemovesBackupsToo1127012410/001/etc
+[dry-run] rm -rf /tmp/TestPurgeRemovesBackupsToo3273957640/001/lib
+[dry-run] rm -rf /tmp/TestPurgeRemovesBackupsToo3273957640/001/etc
 
 ==> [61] purge backups
-[dry-run] rm -rf /tmp/TestPurgeRemovesBackupsToo1127012410/001/backups
+[dry-run] rm -rf /tmp/TestPurgeRemovesBackupsToo3273957640/001/backups
 
 ==> [62] remove the caddy block
-vpn-platformctl: SKIPPED: remove the caddy block - no Caddyfile at /tmp/TestPurgeRemovesBackupsToo1127012410/001/etc/Caddyfile
+vpn-platformctl: SKIPPED: remove the caddy block - no Caddyfile at /tmp/TestPurgeRemovesBackupsToo3273957640/001/etc/Caddyfile
 
 ==> [63] remove the service account
 [dry-run] userdel veylix ; groupdel veylix
@@ -579,6 +608,72 @@ Reload daemon failed: Access denied as the requested operation requires interact
 --- PASS: TestMenuKeysAreUniqueAndContiguous (0.00s)
 === RUN   TestRenderMenuShowsEveryItem
 --- PASS: TestRenderMenuShowsEveryItem (0.00s)
+=== RUN   TestRenderMenuIsPlainWhenNotATerminal
+--- PASS: TestRenderMenuIsPlainWhenNotATerminal (0.00s)
+=== RUN   TestRenderMenuHasNoEscapeWhenTheEnvironmentForbidsColour
+=== RUN   TestRenderMenuHasNoEscapeWhenTheEnvironmentForbidsColour/NO_COLOR_set
+=== RUN   TestRenderMenuHasNoEscapeWhenTheEnvironmentForbidsColour/TERM=dumb
+--- PASS: TestRenderMenuHasNoEscapeWhenTheEnvironmentForbidsColour (0.00s)
+    --- PASS: TestRenderMenuHasNoEscapeWhenTheEnvironmentForbidsColour/NO_COLOR_set (0.00s)
+    --- PASS: TestRenderMenuHasNoEscapeWhenTheEnvironmentForbidsColour/TERM=dumb (0.00s)
+=== RUN   TestRenderMenuBoxIsAligned
+=== RUN   TestRenderMenuBoxIsAligned/plain
+=== RUN   TestRenderMenuBoxIsAligned/styled
+--- PASS: TestRenderMenuBoxIsAligned (0.00s)
+    --- PASS: TestRenderMenuBoxIsAligned/plain (0.00s)
+    --- PASS: TestRenderMenuBoxIsAligned/styled (0.00s)
+=== RUN   TestRenderMenuMarksDangerousItems
+--- PASS: TestRenderMenuMarksDangerousItems (0.00s)
+=== RUN   TestMenuShowsHealthLine
+--- PASS: TestMenuShowsHealthLine (0.00s)
+=== RUN   TestFindMenuItem
+--- PASS: TestFindMenuItem (0.00s)
+=== RUN   TestMenuProbesTheRealAppPort
+--- PASS: TestMenuProbesTheRealAppPort (0.00s)
+=== RUN   TestHealthLineIsHonestWhenTheAppIsDown
+--- PASS: TestHealthLineIsHonestWhenTheAppIsDown (0.00s)
+=== RUN   TestHealthLineStoppedServiceAdvisesFirst
+--- PASS: TestHealthLineStoppedServiceAdvisesFirst (0.00s)
+=== RUN   TestHealthLineHealthySaysNothing
+--- PASS: TestHealthLineHealthySaysNothing (0.00s)
+=== RUN   TestHealthLineNotInstalled
+--- PASS: TestHealthLineNotInstalled (0.00s)
+=== RUN   TestTruncateVisibleKeepsTheFrameIntact
+--- PASS: TestTruncateVisibleKeepsTheFrameIntact (0.00s)
+=== RUN   TestRenderMenuSurvivesALongVersion
+--- PASS: TestRenderMenuSurvivesALongVersion (0.00s)
+=== RUN   TestUnknownCommandSuggestsTheRealOne
+=== RUN   TestUnknownCommandSuggestsTheRealOne/v-ui
+=== RUN   TestUnknownCommandSuggestsTheRealOne/statuz
+=== RUN   TestUnknownCommandSuggestsTheRealOne/restor
+=== RUN   TestUnknownCommandSuggestsTheRealOne/vers
+=== RUN   TestUnknownCommandSuggestsTheRealOne/uninstal
+=== RUN   TestUnknownCommandSuggestsTheRealOne/docotr
+--- PASS: TestUnknownCommandSuggestsTheRealOne (0.00s)
+    --- PASS: TestUnknownCommandSuggestsTheRealOne/v-ui (0.00s)
+    --- PASS: TestUnknownCommandSuggestsTheRealOne/statuz (0.00s)
+    --- PASS: TestUnknownCommandSuggestsTheRealOne/restor (0.00s)
+    --- PASS: TestUnknownCommandSuggestsTheRealOne/vers (0.00s)
+    --- PASS: TestUnknownCommandSuggestsTheRealOne/uninstal (0.00s)
+    --- PASS: TestUnknownCommandSuggestsTheRealOne/docotr (0.00s)
+=== RUN   TestUnknownCommandNeverInventsAVerb
+--- PASS: TestUnknownCommandNeverInventsAVerb (0.00s)
+=== RUN   TestSuggestCommandResolvesMenuWords
+=== RUN   TestSuggestCommandResolvesMenuWords/start
+=== RUN   TestSuggestCommandResolvesMenuWords/status
+=== RUN   TestSuggestCommandResolvesMenuWords/uninstall
+=== RUN   TestSuggestCommandResolvesMenuWords/backup
+=== RUN   TestSuggestCommandResolvesMenuWords/doctor
+--- PASS: TestSuggestCommandResolvesMenuWords (0.00s)
+    --- PASS: TestSuggestCommandResolvesMenuWords/start (0.00s)
+    --- PASS: TestSuggestCommandResolvesMenuWords/status (0.00s)
+    --- PASS: TestSuggestCommandResolvesMenuWords/uninstall (0.00s)
+    --- PASS: TestSuggestCommandResolvesMenuWords/backup (0.00s)
+    --- PASS: TestSuggestCommandResolvesMenuWords/doctor (0.00s)
+=== RUN   TestListShowsEveryMenuVerb
+--- PASS: TestListShowsEveryMenuVerb (0.00s)
+=== RUN   TestListFilterNarrowsOutput
+--- PASS: TestListFilterNarrowsOutput (0.00s)
 === RUN   TestValidatePort
 --- PASS: TestValidatePort (0.00s)
 === RUN   TestPortSetValidate
@@ -599,14 +694,14 @@ Reload daemon failed: Access denied as the requested operation requires interact
 === RUN   TestPortSetFromEnv/installer-written_hosts
 === RUN   TestPortSetFromEnv/a_pre-D-123_host_falls_back_to_the_defaults
 === RUN   TestPortSetFromEnv/a_missing_env_file_falls_back
---- PASS: TestPortSetFromEnv (0.04s)
+--- PASS: TestPortSetFromEnv (0.00s)
     --- PASS: TestPortSetFromEnv/installer-written_hosts (0.00s)
-    --- PASS: TestPortSetFromEnv/a_pre-D-123_host_falls_back_to_the_defaults (0.04s)
+    --- PASS: TestPortSetFromEnv/a_pre-D-123_host_falls_back_to_the_defaults (0.00s)
     --- PASS: TestPortSetFromEnv/a_missing_env_file_falls_back (0.00s)
 === RUN   TestSetEnvKey
 === RUN   TestSetEnvKey/an_absent_key_is_added_once,_with_no_blank-line_growth
---- PASS: TestSetEnvKey (0.22s)
-    --- PASS: TestSetEnvKey/an_absent_key_is_added_once,_with_no_blank-line_growth (0.18s)
+--- PASS: TestSetEnvKey (0.00s)
+    --- PASS: TestSetEnvKey/an_absent_key_is_added_once,_with_no_blank-line_growth (0.00s)
 === RUN   TestRenderPortsFromPlaceholders
 --- PASS: TestRenderPortsFromPlaceholders (0.00s)
 === RUN   TestRenderPortsFromRenderedFile
@@ -615,8 +710,26 @@ Reload daemon failed: Access denied as the requested operation requires interact
     --- PASS: TestRenderPortsFromRenderedFile/going_back_to_443_drops_the_port_from_the_site_address (0.00s)
 === RUN   TestPublicURL
 --- PASS: TestPublicURL (0.00s)
+=== RUN   TestServingScheme
+=== RUN   TestServingScheme/an_https_install
+=== RUN   TestServingScheme/an_https_install_on_an_explicit_port
+=== RUN   TestServingScheme/a_plain-http_install
+=== RUN   TestServingScheme/a_plain-http_install_on_a_non-default_port
+=== RUN   TestServingScheme/a_quoted_value
+=== RUN   TestServingScheme/no_key_at_all
+=== RUN   TestServingScheme/an_empty_file
+=== RUN   TestServingScheme/a_missing_file_falls_back_to_https
+--- PASS: TestServingScheme (0.00s)
+    --- PASS: TestServingScheme/an_https_install (0.00s)
+    --- PASS: TestServingScheme/an_https_install_on_an_explicit_port (0.00s)
+    --- PASS: TestServingScheme/a_plain-http_install (0.00s)
+    --- PASS: TestServingScheme/a_plain-http_install_on_a_non-default_port (0.00s)
+    --- PASS: TestServingScheme/a_quoted_value (0.00s)
+    --- PASS: TestServingScheme/no_key_at_all (0.00s)
+    --- PASS: TestServingScheme/an_empty_file (0.00s)
+    --- PASS: TestServingScheme/a_missing_file_falls_back_to_https (0.00s)
 PASS
-ok  	veylix/backend/cmd/vpn-platformctl	3.098s
+ok  	veylix/backend/cmd/vpn-platformctl	1.691s
 ?   	veylix/backend/cmd/vpnprobe	[no test files]
 === RUN   TestSignInFailureIsNotNotified
 --- PASS: TestSignInFailureIsNotNotified (0.00s)
@@ -675,15 +788,15 @@ ok  	veylix/backend/internal/audit	0.003s
 === RUN   TestHashPasswordRejectsShortPassword
 --- PASS: TestHashPasswordRejectsShortPassword (0.00s)
 === RUN   TestHashPasswordProducesArgon2id
---- PASS: TestHashPasswordProducesArgon2id (0.11s)
+--- PASS: TestHashPasswordProducesArgon2id (0.12s)
 === RUN   TestVerifyPassword
---- PASS: TestVerifyPassword (0.46s)
+--- PASS: TestVerifyPassword (0.40s)
 === RUN   TestHashPasswordIsSalted
---- PASS: TestHashPasswordIsSalted (0.22s)
+--- PASS: TestHashPasswordIsSalted (0.18s)
 === RUN   TestVerifyPasswordRejectsMalformedHash
 --- PASS: TestVerifyPasswordRejectsMalformedHash (0.00s)
 === RUN   TestNeedsRehashDetectsWeakerParameters
---- PASS: TestNeedsRehashDetectsWeakerParameters (0.05s)
+--- PASS: TestNeedsRehashDetectsWeakerParameters (0.07s)
 === RUN   TestValidatePasswordPolicyRejectsGuessableValues
 --- PASS: TestValidatePasswordPolicyRejectsGuessableValues (0.00s)
 === RUN   TestValidatePasswordPolicyAcceptsStrongPassword
@@ -705,11 +818,11 @@ ok  	veylix/backend/internal/audit	0.003s
 === RUN   TestUnknownPatternIsRefused
 --- PASS: TestUnknownPatternIsRefused (0.00s)
 === RUN   TestUnverifiedAccountCannotSignIn
---- PASS: TestUnverifiedAccountCannotSignIn (0.62s)
+--- PASS: TestUnverifiedAccountCannotSignIn (0.27s)
 === RUN   TestPortalsAreSeparate
---- PASS: TestPortalsAreSeparate (0.67s)
+--- PASS: TestPortalsAreSeparate (0.43s)
 === RUN   TestUsernameLoginAndLastSeen
---- PASS: TestUsernameLoginAndLastSeen (0.22s)
+--- PASS: TestUsernameLoginAndLastSeen (0.18s)
 === RUN   TestRateLimiterAllowsBurstThenBlocks
 --- PASS: TestRateLimiterAllowsBurstThenBlocks (0.00s)
 === RUN   TestRateLimiterIsPerKey
@@ -755,66 +868,66 @@ ok  	veylix/backend/internal/audit	0.003s
 === RUN   TestHashTokenIsStableAndIrreversible
 --- PASS: TestHashTokenIsStableAndIrreversible (0.00s)
 === RUN   TestRegisterCreatesClientOnly
---- PASS: TestRegisterCreatesClientOnly (0.77s)
+--- PASS: TestRegisterCreatesClientOnly (0.08s)
 === RUN   TestRegisterRejectsDuplicateEmail
---- PASS: TestRegisterRejectsDuplicateEmail (0.27s)
+--- PASS: TestRegisterRejectsDuplicateEmail (0.14s)
 === RUN   TestRegisterRejectsBadEmailAndWeakPassword
---- PASS: TestRegisterRejectsBadEmailAndWeakPassword (0.17s)
+--- PASS: TestRegisterRejectsBadEmailAndWeakPassword (0.01s)
 === RUN   TestAuthenticateSucceedsAndFails
---- PASS: TestAuthenticateSucceedsAndFails (0.47s)
+--- PASS: TestAuthenticateSucceedsAndFails (0.20s)
 === RUN   TestAuthenticateSuspendedUserIsForbidden
---- PASS: TestAuthenticateSuspendedUserIsForbidden (0.54s)
+--- PASS: TestAuthenticateSuspendedUserIsForbidden (0.16s)
 === RUN   TestLoginRateLimitBlocksAfterBurst
---- PASS: TestLoginRateLimitBlocksAfterBurst (1.09s)
+--- PASS: TestLoginRateLimitBlocksAfterBurst (0.80s)
 === RUN   TestBootstrapOnlyRunsOnce
---- PASS: TestBootstrapOnlyRunsOnce (0.32s)
+--- PASS: TestBootstrapOnlyRunsOnce (0.07s)
 === RUN   TestBootstrapForbiddenAfterAnyUserExists
---- PASS: TestBootstrapForbiddenAfterAnyUserExists (0.21s)
+--- PASS: TestBootstrapForbiddenAfterAnyUserExists (0.07s)
 === RUN   TestChangePasswordRotatesCredential
---- PASS: TestChangePasswordRotatesCredential (0.72s)
+--- PASS: TestChangePasswordRotatesCredential (0.35s)
 === RUN   TestChangePasswordRejectsWrongCurrentPassword
---- PASS: TestChangePasswordRejectsWrongCurrentPassword (0.26s)
+--- PASS: TestChangePasswordRejectsWrongCurrentPassword (0.22s)
 === RUN   TestChangePasswordEnforcesPolicyOnTheNewValue
---- PASS: TestChangePasswordEnforcesPolicyOnTheNewValue (0.20s)
+--- PASS: TestChangePasswordEnforcesPolicyOnTheNewValue (0.12s)
 === RUN   TestChangePasswordForUnknownUserIsUnauthenticated
---- PASS: TestChangePasswordForUnknownUserIsUnauthenticated (0.01s)
+--- PASS: TestChangePasswordForUnknownUserIsUnauthenticated (0.00s)
 === RUN   TestChangePasswordFirstSetNeedsNoCurrent
---- PASS: TestChangePasswordFirstSetNeedsNoCurrent (0.32s)
+--- PASS: TestChangePasswordFirstSetNeedsNoCurrent (0.34s)
 === RUN   TestOnlyOneSuperAdminCanExist
 --- PASS: TestOnlyOneSuperAdminCanExist (0.20s)
 === RUN   TestDemotingTheOwnerIsAllowedOnceOnly
     service_test.go:427: a plain admin demoting the owner = <nil> (forbidden, as expected)
---- PASS: TestDemotingTheOwnerIsAllowedOnceOnly (0.34s)
+--- PASS: TestDemotingTheOwnerIsAllowedOnceOnly (0.12s)
 === RUN   TestSessionLifecycle
 --- PASS: TestSessionLifecycle (0.01s)
 === RUN   TestSessionStoresOnlyFingerprint
---- PASS: TestSessionStoresOnlyFingerprint (0.01s)
+--- PASS: TestSessionStoresOnlyFingerprint (0.00s)
 === RUN   TestExpiredSessionIsRejectedAndPurged
---- PASS: TestExpiredSessionIsRejectedAndPurged (0.01s)
+--- PASS: TestExpiredSessionIsRejectedAndPurged (0.00s)
 === RUN   TestSuspendedUserSessionIsRejected
---- PASS: TestSuspendedUserSessionIsRejected (0.01s)
+--- PASS: TestSuspendedUserSessionIsRejected (0.00s)
 === RUN   TestEmptyTokenIsUnauthenticated
---- PASS: TestEmptyTokenIsUnauthenticated (0.01s)
+--- PASS: TestEmptyTokenIsUnauthenticated (0.00s)
 === RUN   TestRevokeAllForUser
---- PASS: TestRevokeAllForUser (0.01s)
+--- PASS: TestRevokeAllForUser (0.00s)
 PASS
-ok  	veylix/backend/internal/auth	8.908s
+ok  	veylix/backend/internal/auth	5.181s
 === RUN   TestVerifyIDTokenAcceptsAValidToken
---- PASS: TestVerifyIDTokenAcceptsAValidToken (0.09s)
+--- PASS: TestVerifyIDTokenAcceptsAValidToken (0.10s)
 === RUN   TestVerifyIDTokenRefusesBadTokens
---- PASS: TestVerifyIDTokenRefusesBadTokens (0.13s)
+--- PASS: TestVerifyIDTokenRefusesBadTokens (0.16s)
 === RUN   TestVerifyIDTokenRefusesAlgorithmDowngrades
---- PASS: TestVerifyIDTokenRefusesAlgorithmDowngrades (0.20s)
+--- PASS: TestVerifyIDTokenRefusesAlgorithmDowngrades (0.09s)
 === RUN   TestUnconfiguredClientRefusesEverything
 --- PASS: TestUnconfiguredClientRefusesEverything (0.00s)
 === RUN   TestHandshakeIsRandomAndChallengesCorrectly
---- PASS: TestHandshakeIsRandomAndChallengesCorrectly (0.12s)
+--- PASS: TestHandshakeIsRandomAndChallengesCorrectly (0.21s)
 === RUN   TestAuthCodeURLCarriesTheNonce
 --- PASS: TestAuthCodeURLCarriesTheNonce (0.00s)
 PASS
-ok  	veylix/backend/internal/auth/google	0.548s
+ok  	veylix/backend/internal/auth/google	0.566s
 === RUN   TestLoadAppliesDefaults
---- PASS: TestLoadAppliesDefaults (0.00s)
+--- PASS: TestLoadAppliesDefaults (0.04s)
 === RUN   TestLoadFailsClosedWithoutEncryptionKey
 --- PASS: TestLoadFailsClosedWithoutEncryptionKey (0.00s)
 === RUN   TestLoadRejectsShortKey
@@ -846,8 +959,8 @@ ok  	veylix/backend/internal/auth/google	0.548s
 === RUN   TestDisplayZoneIsIndependentOfHostZone
 --- PASS: TestDisplayZoneIsIndependentOfHostZone (0.00s)
 === RUN   TestUnloadableDisplayZoneFallsBackToUTC
-2026/11/10 23:34:00 WARN config: display timezone could not be loaded; falling back to UTC requested=Mars/Olympus_Mons note="timestamps are stored as UTC epoch either way"
---- PASS: TestUnloadableDisplayZoneFallsBackToUTC (0.00s)
+2026/12/05 01:15:43 WARN config: display timezone could not be loaded; falling back to UTC requested=Mars/Olympus_Mons note="timestamps are stored as UTC epoch either way"
+--- PASS: TestUnloadableDisplayZoneFallsBackToUTC (0.05s)
 === RUN   TestLoadPublishesTheDisplayZone
     display_timezone_test.go:72: config needs secrets to load in this environment
 --- SKIP: TestLoadPublishesTheDisplayZone (0.00s)
@@ -856,7 +969,7 @@ ok  	veylix/backend/internal/auth/google	0.548s
 === RUN   TestLoadDefaultsLifecycleToOff
 --- PASS: TestLoadDefaultsLifecycleToOff (0.00s)
 PASS
-ok  	veylix/backend/internal/config	0.011s
+ok  	veylix/backend/internal/config	0.097s
 === RUN   TestSeverOutageNeverProducesRevoked
 --- PASS: TestSeverOutageNeverProducesRevoked (0.00s)
 === RUN   TestSeverOutageKeepsTerminalStates
@@ -906,11 +1019,11 @@ ok  	veylix/backend/internal/config	0.011s
 === RUN   TestQuoteRefusesAboveCeiling
 --- PASS: TestQuoteRefusesAboveCeiling (0.00s)
 PASS
-ok  	veylix/backend/internal/domain	0.009s
+ok  	veylix/backend/internal/domain	0.010s
 === RUN   TestAssignedVPNIsVisibleToItsClientAsPremium
---- PASS: TestAssignedVPNIsVisibleToItsClientAsPremium (0.17s)
+--- PASS: TestAssignedVPNIsVisibleToItsClientAsPremium (0.07s)
 === RUN   TestUnassignedPanelClientIsTheOnlyUntaggedRow
---- PASS: TestUnassignedPanelClientIsTheOnlyUntaggedRow (0.21s)
+--- PASS: TestUnassignedPanelClientIsTheOnlyUntaggedRow (0.08s)
 === RUN   TestOwnedPanelClientIsAlwaysAssigned
 === RUN   TestOwnedPanelClientIsAlwaysAssigned/panel_could_not_resolve_the_owner
 === RUN   TestOwnedPanelClientIsAlwaysAssigned/panel_confirms_the_owner
@@ -918,43 +1031,43 @@ ok  	veylix/backend/internal/domain	0.009s
     --- PASS: TestOwnedPanelClientIsAlwaysAssigned/panel_could_not_resolve_the_owner (0.00s)
     --- PASS: TestOwnedPanelClientIsAlwaysAssigned/panel_confirms_the_owner (0.00s)
 === RUN   TestAssignPanelClientRoute
-2026/11/10 23:34:01 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=110
-2026/11/10 23:34:01 INFO http method=POST path=/api/panel-clients/1/direct-3xui-1/assign status=201 bytes=117 ms=0
---- PASS: TestAssignPanelClientRoute (0.56s)
+2026/12/05 01:15:44 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=117
+2026/12/05 01:15:44 INFO http method=POST path=/api/panel-clients/1/direct-3xui-1/assign status=201 bytes=117 ms=1
+--- PASS: TestAssignPanelClientRoute (0.32s)
 === RUN   TestAssignRouteRefusesFreeKind
-2026/11/10 23:34:01 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=62
-2026/11/10 23:34:01 WARN http method=POST path=/api/panel-clients/1/direct-3xui-9/assign status=422 bytes=140 ms=0
---- PASS: TestAssignRouteRefusesFreeKind (0.40s)
+2026/12/05 01:15:44 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=83
+2026/12/05 01:15:44 WARN http method=POST path=/api/panel-clients/1/direct-3xui-9/assign status=422 bytes=140 ms=0
+--- PASS: TestAssignRouteRefusesFreeKind (0.21s)
 === RUN   TestAssignRenameWhenAsked
-2026/11/10 23:34:02 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=43
-2026/11/10 23:34:02 INFO http method=POST path=/api/panel-clients/1/direct-3xui-2/assign status=201 bytes=125 ms=2
---- PASS: TestAssignRenameWhenAsked (0.23s)
+2026/12/05 01:15:44 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=82
+2026/12/05 01:15:44 INFO http method=POST path=/api/panel-clients/1/direct-3xui-2/assign status=201 bytes=125 ms=1
+--- PASS: TestAssignRenameWhenAsked (0.24s)
 === RUN   TestAssignRouteRefusesNonClient
-2026/11/10 23:34:02 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=54
-2026/11/10 23:34:02 WARN http method=POST path=/api/panel-clients/1/direct-3xui-2/assign status=422 bytes=93 ms=0
-2026/11/10 23:34:02 WARN http method=POST path=/api/panel-clients/1/direct-3xui-2/assign status=422 bytes=78 ms=0
---- PASS: TestAssignRouteRefusesNonClient (0.23s)
+2026/12/05 01:15:44 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=108
+2026/12/05 01:15:44 WARN http method=POST path=/api/panel-clients/1/direct-3xui-2/assign status=422 bytes=93 ms=0
+2026/12/05 01:15:44 WARN http method=POST path=/api/panel-clients/1/direct-3xui-2/assign status=422 bytes=78 ms=0
+--- PASS: TestAssignRouteRefusesNonClient (0.26s)
 === RUN   TestAssignRouteKeepsNameWhenRenameFails
-2026/11/10 23:34:02 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=37
-2026/11/10 23:34:02 INFO http method=POST path=/api/panel-clients/1/direct-3xui-3/assign status=201 bytes=189 ms=0
---- PASS: TestAssignRouteKeepsNameWhenRenameFails (0.28s)
+2026/12/05 01:15:45 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=64
+2026/12/05 01:15:45 INFO http method=POST path=/api/panel-clients/1/direct-3xui-3/assign status=201 bytes=189 ms=0
+--- PASS: TestAssignRouteKeepsNameWhenRenameFails (0.21s)
 === RUN   TestAssignRouteRefusesDoubleAssign
-2026/11/10 23:34:02 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=68
-2026/11/10 23:34:02 INFO http method=POST path=/api/panel-clients/1/direct-3xui-4/assign status=201 bytes=117 ms=0
-2026/11/10 23:34:02 WARN http method=POST path=/api/panel-clients/1/direct-3xui-4/assign status=409 bytes=104 ms=0
---- PASS: TestAssignRouteRefusesDoubleAssign (0.41s)
+2026/12/05 01:15:45 INFO http method=POST path=/api/auth/login status=200 bytes=109 ms=55
+2026/12/05 01:15:45 INFO http method=POST path=/api/panel-clients/1/direct-3xui-4/assign status=201 bytes=117 ms=0
+2026/12/05 01:15:45 WARN http method=POST path=/api/panel-clients/1/direct-3xui-4/assign status=409 bytes=104 ms=0
+--- PASS: TestAssignRouteRefusesDoubleAssign (0.16s)
 === RUN   TestClientDeleteLocksTheAccountOut
---- PASS: TestClientDeleteLocksTheAccountOut (0.55s)
+--- PASS: TestClientDeleteLocksTheAccountOut (0.19s)
 === RUN   TestClientDeleteIsTerminal
---- PASS: TestClientDeleteIsTerminal (0.22s)
+--- PASS: TestClientDeleteIsTerminal (0.14s)
 === RUN   TestClientDeleteRefusesWhileVPNsExist
---- PASS: TestClientDeleteRefusesWhileVPNsExist (0.20s)
+--- PASS: TestClientDeleteRefusesWhileVPNsExist (0.16s)
 === RUN   TestClientDeleteIsIdempotent
---- PASS: TestClientDeleteIsIdempotent (0.24s)
+--- PASS: TestClientDeleteIsIdempotent (0.20s)
 === RUN   TestSuperAdminCanResetAClientPassword
---- PASS: TestSuperAdminCanResetAClientPassword (0.52s)
+--- PASS: TestSuperAdminCanResetAClientPassword (0.40s)
 === RUN   TestClientResetRefusesSelf
---- PASS: TestClientResetRefusesSelf (0.31s)
+--- PASS: TestClientResetRefusesSelf (0.14s)
 === RUN   TestSameOriginCSRF
 === RUN   TestSameOriginCSRF/same-origin_allowed
 === RUN   TestSameOriginCSRF/cross-origin_blocked
@@ -984,15 +1097,15 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestStatusWriterStillStreams
 --- PASS: TestStatusWriterStillStreams (0.00s)
 === RUN   TestOrderTimeline
---- PASS: TestOrderTimeline (0.37s)
+--- PASS: TestOrderTimeline (0.35s)
 === RUN   TestOrderProofChannelOverHTTP
---- PASS: TestOrderProofChannelOverHTTP (0.33s)
+--- PASS: TestOrderProofChannelOverHTTP (0.28s)
 === RUN   TestPaymentMethodExposesChannels
---- PASS: TestPaymentMethodExposesChannels (0.30s)
+--- PASS: TestPaymentMethodExposesChannels (0.17s)
 === RUN   TestBlockWithoutVPNIsRefused
---- PASS: TestBlockWithoutVPNIsRefused (0.32s)
+--- PASS: TestBlockWithoutVPNIsRefused (0.19s)
 === RUN   TestOrderMethodChangeOverHTTP
---- PASS: TestOrderMethodChangeOverHTTP (0.41s)
+--- PASS: TestOrderMethodChangeOverHTTP (0.29s)
 === RUN   TestOverviewRefusesResellersAndClients
 === RUN   TestOverviewRefusesResellersAndClients/client
 === RUN   TestOverviewRefusesResellersAndClients/admin
@@ -1010,11 +1123,11 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestOverviewWithoutAStoreSays503
 --- PASS: TestOverviewWithoutAStoreSays503 (0.00s)
 === RUN   TestClientSeesAllPremiumPackages
---- PASS: TestClientSeesAllPremiumPackages (0.54s)
+--- PASS: TestClientSeesAllPremiumPackages (0.19s)
 === RUN   TestPlanListCarriesTheRenderedFields
---- PASS: TestPlanListCarriesTheRenderedFields (0.30s)
+--- PASS: TestPlanListCarriesTheRenderedFields (0.23s)
 === RUN   TestResellerCannotOwnCustom
---- PASS: TestResellerCannotOwnCustom (0.25s)
+--- PASS: TestResellerCannotOwnCustom (0.24s)
 === RUN   TestPanelCacheServesRepeatedReadsFromOnePanelCall
 --- PASS: TestPanelCacheServesRepeatedReadsFromOnePanelCall (0.00s)
 === RUN   TestPanelCacheRefetchesAfterTTL
@@ -1066,73 +1179,73 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestPasswordChangeWithoutRelayReportsOutbox
 --- PASS: TestPasswordChangeWithoutRelayReportsOutbox (0.00s)
 === RUN   TestForgotReportsOutboxWithoutRelay
---- PASS: TestForgotReportsOutboxWithoutRelay (0.26s)
+--- PASS: TestForgotReportsOutboxWithoutRelay (0.22s)
 === RUN   TestForgotReportsSMTPSWhenDelivered
---- PASS: TestForgotReportsSMTPSWhenDelivered (0.44s)
+--- PASS: TestForgotReportsSMTPSWhenDelivered (0.21s)
 === RUN   TestForgotReportsOutboxOnWireOnlyWhenNoRelay
---- PASS: TestForgotReportsOutboxOnWireOnlyWhenNoRelay (0.29s)
+--- PASS: TestForgotReportsOutboxOnWireOnlyWhenNoRelay (0.17s)
 === RUN   TestForgotDeliveryIsSameForUnknownAccount
---- PASS: TestForgotDeliveryIsSameForUnknownAccount (0.24s)
+--- PASS: TestForgotDeliveryIsSameForUnknownAccount (0.15s)
 === RUN   TestForgotDoesNotRevealAccounts
---- PASS: TestForgotDoesNotRevealAccounts (0.26s)
+--- PASS: TestForgotDoesNotRevealAccounts (0.17s)
 === RUN   TestResetCodeIsSingleUse
---- PASS: TestResetCodeIsSingleUse (0.35s)
+--- PASS: TestResetCodeIsSingleUse (0.30s)
 === RUN   TestResetCodeBurnsAfterMaxAttempts
---- PASS: TestResetCodeBurnsAfterMaxAttempts (0.56s)
+--- PASS: TestResetCodeBurnsAfterMaxAttempts (0.51s)
 === RUN   TestResetCodeExpires
---- PASS: TestResetCodeExpires (0.19s)
+--- PASS: TestResetCodeExpires (0.20s)
 === RUN   TestResetRevokesEverySession
---- PASS: TestResetRevokesEverySession (0.32s)
+--- PASS: TestResetRevokesEverySession (0.34s)
 === RUN   TestResetEnforcesPasswordPolicy
---- PASS: TestResetEnforcesPasswordPolicy (0.42s)
+--- PASS: TestResetEnforcesPasswordPolicy (0.31s)
 === RUN   TestQuoteFromRatesOverHTTP
---- PASS: TestQuoteFromRatesOverHTTP (0.23s)
+--- PASS: TestQuoteFromRatesOverHTTP (0.16s)
 === RUN   TestQuoteRefusesOutOfRangeOverHTTP
---- PASS: TestQuoteRefusesOutOfRangeOverHTTP (0.23s)
+--- PASS: TestQuoteRefusesOutOfRangeOverHTTP (0.17s)
 === RUN   TestQuoteRefusesBeforeRatesExist
---- PASS: TestQuoteRefusesBeforeRatesExist (0.23s)
+--- PASS: TestQuoteRefusesBeforeRatesExist (0.15s)
 === RUN   TestPricingReadRequiresOperator
---- PASS: TestPricingReadRequiresOperator (0.26s)
+--- PASS: TestPricingReadRequiresOperator (0.15s)
 === RUN   TestRegisterIsRateLimited
---- PASS: TestRegisterIsRateLimited (0.20s)
+--- PASS: TestRegisterIsRateLimited (0.15s)
 === RUN   TestRegisterSendsVerificationLink
---- PASS: TestRegisterSendsVerificationLink (0.16s)
+--- PASS: TestRegisterSendsVerificationLink (0.09s)
 === RUN   TestRegisterSurvivesVerificationFailure
---- PASS: TestRegisterSurvivesVerificationFailure (0.18s)
+--- PASS: TestRegisterSurvivesVerificationFailure (0.09s)
 === RUN   TestUnverifiedLoginMentionsTheLink
 --- PASS: TestUnverifiedLoginMentionsTheLink (0.00s)
 === RUN   TestLoginRefusesGoogleOnlyAccountWithItsOwnCode
---- PASS: TestLoginRefusesGoogleOnlyAccountWithItsOwnCode (0.05s)
+--- PASS: TestLoginRefusesGoogleOnlyAccountWithItsOwnCode (0.03s)
 === RUN   TestPasswordNotSetMapsToItsOwnStatusCode
 --- PASS: TestPasswordNotSetMapsToItsOwnStatusCode (0.00s)
 === RUN   TestAssignmentReusesThePlatformCarrier
---- PASS: TestAssignmentReusesThePlatformCarrier (0.05s)
+--- PASS: TestAssignmentReusesThePlatformCarrier (0.04s)
 === RUN   TestOfferCreateRefusesMissingInbound
---- PASS: TestOfferCreateRefusesMissingInbound (0.20s)
+--- PASS: TestOfferCreateRefusesMissingInbound (0.14s)
 === RUN   TestProtocolSurvivesMissingInbound
---- PASS: TestProtocolSurvivesMissingInbound (0.16s)
+--- PASS: TestProtocolSurvivesMissingInbound (0.14s)
 === RUN   TestRegisterDoesNotIssueASessionForAnUnverifiedAccount
---- PASS: TestRegisterDoesNotIssueASessionForAnUnverifiedAccount (0.20s)
+--- PASS: TestRegisterDoesNotIssueASessionForAnUnverifiedAccount (0.14s)
 === RUN   TestMonthlyLimitHonoursThePerClientOverride
---- PASS: TestMonthlyLimitHonoursThePerClientOverride (0.06s)
+--- PASS: TestMonthlyLimitHonoursThePerClientOverride (0.03s)
 === RUN   TestRaisedLimitAllowsTheNextClaim
---- PASS: TestRaisedLimitAllowsTheNextClaim (0.05s)
+--- PASS: TestRaisedLimitAllowsTheNextClaim (0.04s)
 === RUN   TestAdminCanChangeAClientsEmailThroughTheCode
---- PASS: TestAdminCanChangeAClientsEmailThroughTheCode (0.28s)
+--- PASS: TestAdminCanChangeAClientsEmailThroughTheCode (0.24s)
 === RUN   TestAdminEmailChangeRefusesAWrongCode
---- PASS: TestAdminEmailChangeRefusesAWrongCode (0.27s)
+--- PASS: TestAdminEmailChangeRefusesAWrongCode (0.21s)
 === RUN   TestAdminEmailChangeRefusesATakenAddress
---- PASS: TestAdminEmailChangeRefusesATakenAddress (0.15s)
+--- PASS: TestAdminEmailChangeRefusesATakenAddress (0.13s)
 === RUN   TestAdminEmailChangeRequiresClientManage
---- PASS: TestAdminEmailChangeRequiresClientManage (0.29s)
+--- PASS: TestAdminEmailChangeRequiresClientManage (0.21s)
 === RUN   TestUnverifiedAccountCanRequestANewLink
---- PASS: TestUnverifiedAccountCanRequestANewLink (0.10s)
+--- PASS: TestUnverifiedAccountCanRequestANewLink (0.08s)
 === RUN   TestResendAnswersTheSameForUnknownAndVerified
---- PASS: TestResendAnswersTheSameForUnknownAndVerified (0.04s)
+--- PASS: TestResendAnswersTheSameForUnknownAndVerified (0.03s)
 === RUN   TestResendIsGenericWithNoRelay
---- PASS: TestResendIsGenericWithNoRelay (0.11s)
+--- PASS: TestResendIsGenericWithNoRelay (0.09s)
 === RUN   TestOperatorIssuedCodeRedeems
---- PASS: TestOperatorIssuedCodeRedeems (2.64s)
+--- PASS: TestOperatorIssuedCodeRedeems (2.55s)
 === RUN   TestHealthIsIndependentOfDatabase
 --- PASS: TestHealthIsIndependentOfDatabase (0.00s)
 === RUN   TestReadyReportsSchemaVersion
@@ -1164,7 +1277,7 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestPublicURLRequiresSuperAdmin
 --- PASS: TestPublicURLRequiresSuperAdmin (0.00s)
 === RUN   TestSPADeepLinkServesIndex
---- PASS: TestSPADeepLinkServesIndex (0.03s)
+--- PASS: TestSPADeepLinkServesIndex (0.08s)
 === RUN   TestSPAServesAssetsImmutable
 --- PASS: TestSPAServesAssetsImmutable (0.00s)
 === RUN   TestSPAMissingFileIs404
@@ -1264,19 +1377,19 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestSystemRoutesAreBehindAuth
 --- PASS: TestSystemRoutesAreBehindAuth (0.00s)
 === RUN   TestTransferRouteMovesVPN
---- PASS: TestTransferRouteMovesVPN (0.12s)
+--- PASS: TestTransferRouteMovesVPN (0.14s)
 === RUN   TestTransferRouteRefusesSelf
---- PASS: TestTransferRouteRefusesSelf (0.12s)
+--- PASS: TestTransferRouteRefusesSelf (0.13s)
 === RUN   TestTransferRouteRefusesNonClient
---- PASS: TestTransferRouteRefusesNonClient (0.12s)
+--- PASS: TestTransferRouteRefusesNonClient (0.13s)
 === RUN   TestTransferRouteRefusesUnknownVPN
---- PASS: TestTransferRouteRefusesUnknownVPN (0.12s)
+--- PASS: TestTransferRouteRefusesUnknownVPN (0.13s)
 === RUN   TestTransferRouteRequiresTarget
---- PASS: TestTransferRouteRequiresTarget (0.13s)
+--- PASS: TestTransferRouteRequiresTarget (0.12s)
 === RUN   TestTransferRouteHistory
---- PASS: TestTransferRouteHistory (0.15s)
+--- PASS: TestTransferRouteHistory (0.12s)
 === RUN   TestTransferRouteAuditsTheMove
---- PASS: TestTransferRouteAuditsTheMove (0.12s)
+--- PASS: TestTransferRouteAuditsTheMove (0.13s)
 === RUN   TestAdminVPNSummaryBuckets
 --- PASS: TestAdminVPNSummaryBuckets (0.00s)
 === RUN   TestTransferDoesNotDuplicateTheVPN
@@ -1298,83 +1411,83 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestAdminSortPutsUnassignedFirst
 --- PASS: TestAdminSortPutsUnassignedFirst (0.00s)
 === RUN   TestSQLVPNListerNamesServerAndSeller
---- PASS: TestSQLVPNListerNamesServerAndSeller (0.04s)
+--- PASS: TestSQLVPNListerNamesServerAndSeller (0.03s)
 === RUN   TestSQLVPNListerHasNoSellerWhenNoneAssigned
---- PASS: TestSQLVPNListerHasNoSellerWhenNoneAssigned (0.04s)
+--- PASS: TestSQLVPNListerHasNoSellerWhenNoneAssigned (0.03s)
 === RUN   TestSQLVPNListerClientSeesOwnVPNs
---- PASS: TestSQLVPNListerClientSeesOwnVPNs (0.04s)
+--- PASS: TestSQLVPNListerClientSeesOwnVPNs (0.03s)
 === RUN   TestSQLVPNListerAdminNeverSeesUntagged
---- PASS: TestSQLVPNListerAdminNeverSeesUntagged (0.04s)
+--- PASS: TestSQLVPNListerAdminNeverSeesUntagged (0.03s)
 === RUN   TestQuotaMeForReseller
 --- PASS: TestQuotaMeForReseller (0.20s)
 === RUN   TestQuotaMeForClientIsZeroNotForbidden
---- PASS: TestQuotaMeForClientIsZeroNotForbidden (0.11s)
+--- PASS: TestQuotaMeForClientIsZeroNotForbidden (0.12s)
 === RUN   TestQuotaMeRequiresAuth
---- PASS: TestQuotaMeRequiresAuth (0.04s)
+--- PASS: TestQuotaMeRequiresAuth (0.03s)
 === RUN   TestAdminRoutesRequireSuperAdmin
---- PASS: TestAdminRoutesRequireSuperAdmin (0.25s)
+--- PASS: TestAdminRoutesRequireSuperAdmin (0.24s)
 === RUN   TestCreateAdminRejectsWeakPasswordAndClients
---- PASS: TestCreateAdminRejectsWeakPasswordAndClients (0.15s)
+--- PASS: TestCreateAdminRejectsWeakPasswordAndClients (0.16s)
 === RUN   TestSuspendAdminRevokesLiveSession
---- PASS: TestSuspendAdminRevokesLiveSession (0.26s)
+--- PASS: TestSuspendAdminRevokesLiveSession (0.24s)
 === RUN   TestSuperAdminCannotSuspendSelf
---- PASS: TestSuperAdminCannotSuspendSelf (0.08s)
+--- PASS: TestSuperAdminCannotSuspendSelf (0.07s)
 === RUN   TestSetQuotaLimitOnNonAdminIsNotFound
---- PASS: TestSetQuotaLimitOnNonAdminIsNotFound (0.12s)
+--- PASS: TestSetQuotaLimitOnNonAdminIsNotFound (0.11s)
 === RUN   TestAssignServersGivesResellerScope
 --- PASS: TestAssignServersGivesResellerScope (0.20s)
 === RUN   TestAssignServersIsReplaceNotMerge
---- PASS: TestAssignServersIsReplaceNotMerge (0.19s)
+--- PASS: TestAssignServersIsReplaceNotMerge (0.21s)
 === RUN   TestAssignServersRejectsNonAdmin
 --- PASS: TestAssignServersRejectsNonAdmin (0.12s)
 === RUN   TestAssignServersRejectsUnknownServer
 --- PASS: TestAssignServersRejectsUnknownServer (0.21s)
 === RUN   TestAssignServersRequiresSuperAdmin
---- PASS: TestAssignServersRequiresSuperAdmin (0.20s)
+--- PASS: TestAssignServersRequiresSuperAdmin (0.21s)
 === RUN   TestAssignServersAnonymousIs401
---- PASS: TestAssignServersAnonymousIs401 (0.04s)
+--- PASS: TestAssignServersAnonymousIs401 (0.03s)
 === RUN   TestClientsVisibilityIsRoleScoped
---- PASS: TestClientsVisibilityIsRoleScoped (0.32s)
+--- PASS: TestClientsVisibilityIsRoleScoped (0.34s)
 === RUN   TestClientsShowsSellerScope
---- PASS: TestClientsShowsSellerScope (0.27s)
+--- PASS: TestClientsShowsSellerScope (0.25s)
 === RUN   TestAuditKindFilterIsServerSide
---- PASS: TestAuditKindFilterIsServerSide (0.08s)
+--- PASS: TestAuditKindFilterIsServerSide (0.07s)
 === RUN   TestAuditRefusesAnUnknownKind
---- PASS: TestAuditRefusesAnUnknownKind (0.08s)
+--- PASS: TestAuditRefusesAnUnknownKind (0.07s)
 === RUN   TestAuditActorAndSearchFilters
---- PASS: TestAuditActorAndSearchFilters (0.10s)
+--- PASS: TestAuditActorAndSearchFilters (0.08s)
 === RUN   TestAuditTimeWindowBounds
---- PASS: TestAuditTimeWindowBounds (0.08s)
+--- PASS: TestAuditTimeWindowBounds (0.07s)
 === RUN   TestAuditPaginationEchoesItsWindow
---- PASS: TestAuditPaginationEchoesItsWindow (0.10s)
+--- PASS: TestAuditPaginationEchoesItsWindow (0.08s)
 === RUN   TestAuthFlowEndToEnd
---- PASS: TestAuthFlowEndToEnd (0.10s)
+--- PASS: TestAuthFlowEndToEnd (0.08s)
 === RUN   TestLoginRejectsWrongPassword
 --- PASS: TestLoginRejectsWrongPassword (0.12s)
 === RUN   TestBootstrapThenLoginAsSuperAdmin
 --- PASS: TestBootstrapThenLoginAsSuperAdmin (0.16s)
 === RUN   TestChangePasswordRotatesSessions
---- PASS: TestChangePasswordRotatesSessions (0.30s)
+--- PASS: TestChangePasswordRotatesSessions (0.34s)
 === RUN   TestChangePasswordRequiresAuthentication
---- PASS: TestChangePasswordRequiresAuthentication (0.04s)
+--- PASS: TestChangePasswordRequiresAuthentication (0.03s)
 === RUN   TestSetupStatusReflectsBootstrap
---- PASS: TestSetupStatusReflectsBootstrap (0.08s)
+--- PASS: TestSetupStatusReflectsBootstrap (0.07s)
 === RUN   TestSuperAdminCreatesAdminWhoCanLogin
---- PASS: TestSuperAdminCreatesAdminWhoCanLogin (0.19s)
+--- PASS: TestSuperAdminCreatesAdminWhoCanLogin (0.21s)
 === RUN   TestForgedSessionCookieIsRejected
---- PASS: TestForgedSessionCookieIsRejected (0.04s)
+--- PASS: TestForgedSessionCookieIsRejected (0.03s)
 === RUN   TestCrossOriginPostIsBlocked
---- PASS: TestCrossOriginPostIsBlocked (0.04s)
+--- PASS: TestCrossOriginPostIsBlocked (0.03s)
 === RUN   TestNotificationsArePrivateToTheirOwner
---- PASS: TestNotificationsArePrivateToTheirOwner (0.16s)
+--- PASS: TestNotificationsArePrivateToTheirOwner (0.18s)
 === RUN   TestPaymentLifecycleIsGuarded
---- PASS: TestPaymentLifecycleIsGuarded (0.13s)
+--- PASS: TestPaymentLifecycleIsGuarded (0.12s)
 === RUN   TestPaymentWithoutAnAccountIsRefused
---- PASS: TestPaymentWithoutAnAccountIsRefused (0.04s)
+--- PASS: TestPaymentWithoutAnAccountIsRefused (0.03s)
 === RUN   TestDirectoryScopesWhoCanBeAddressed
---- PASS: TestDirectoryScopesWhoCanBeAddressed (0.40s)
+--- PASS: TestDirectoryScopesWhoCanBeAddressed (0.41s)
 === RUN   TestChatAccessIsParticipantOnly
---- PASS: TestChatAccessIsParticipantOnly (0.49s)
+--- PASS: TestChatAccessIsParticipantOnly (0.47s)
 === RUN   TestChatMessageLifecycle
 --- PASS: TestChatMessageLifecycle (0.29s)
 === RUN   TestHwidRoutesAreRegistered
@@ -1386,75 +1499,75 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestHwidRoutesRequireAPrincipal
 --- PASS: TestHwidRoutesRequireAPrincipal (0.00s)
 === RUN   TestMeReturnsDisplayNameAndCreatedAt
---- PASS: TestMeReturnsDisplayNameAndCreatedAt (0.08s)
+--- PASS: TestMeReturnsDisplayNameAndCreatedAt (0.07s)
 === RUN   TestMePublishesTheDisplayTimezone
---- PASS: TestMePublishesTheDisplayTimezone (0.08s)
+--- PASS: TestMePublishesTheDisplayTimezone (0.07s)
 === RUN   TestMeStaysUsableWhenTheAccountCannotBeRead
---- PASS: TestMeStaysUsableWhenTheAccountCannotBeRead (0.09s)
+--- PASS: TestMeStaysUsableWhenTheAccountCannotBeRead (0.08s)
 === RUN   TestLogoutOthersKeepsThisSession
---- PASS: TestLogoutOthersKeepsThisSession (0.16s)
+--- PASS: TestLogoutOthersKeepsThisSession (0.15s)
 === RUN   TestLogoutOthersRequiresASession
---- PASS: TestLogoutOthersRequiresASession (0.04s)
+--- PASS: TestLogoutOthersRequiresASession (0.03s)
 === RUN   TestAuditFansOutIntoTheInbox
 --- PASS: TestAuditFansOutIntoTheInbox (0.08s)
 === RUN   TestClientSeesPremiumCatalogueButNotInFreeList
 --- PASS: TestClientSeesPremiumCatalogueButNotInFreeList (0.08s)
 === RUN   TestPremiumCatalogueIsAuthenticated
---- PASS: TestPremiumCatalogueIsAuthenticated (0.04s)
+--- PASS: TestPremiumCatalogueIsAuthenticated (0.03s)
 === RUN   TestOffersClientSeesOnlyFree
 --- PASS: TestOffersClientSeesOnlyFree (0.08s)
 === RUN   TestOffersSuperAdminSeesBoth
 --- PASS: TestOffersSuperAdminSeesBoth (0.08s)
 === RUN   TestOffersAnonymousIs401
---- PASS: TestOffersAnonymousIs401 (0.05s)
+--- PASS: TestOffersAnonymousIs401 (0.03s)
 === RUN   TestOffersCreateRequiresSuperAdmin
---- PASS: TestOffersCreateRequiresSuperAdmin (0.08s)
+--- PASS: TestOffersCreateRequiresSuperAdmin (0.07s)
 === RUN   TestOffersCreateValidates
 === RUN   TestOffersCreateValidates/bad_kind
 === RUN   TestOffersCreateValidates/blank_name
 === RUN   TestOffersCreateValidates/no_server
 === RUN   TestOffersCreateValidates/negative_limit
---- PASS: TestOffersCreateValidates (0.09s)
+--- PASS: TestOffersCreateValidates (0.07s)
     --- PASS: TestOffersCreateValidates/bad_kind (0.00s)
     --- PASS: TestOffersCreateValidates/blank_name (0.00s)
     --- PASS: TestOffersCreateValidates/no_server (0.00s)
     --- PASS: TestOffersCreateValidates/negative_limit (0.00s)
 === RUN   TestOffersCreateAndPatch
---- PASS: TestOffersCreateAndPatch (0.08s)
+--- PASS: TestOffersCreateAndPatch (0.07s)
 === RUN   TestOffersPatchUnknownIs404
---- PASS: TestOffersPatchUnknownIs404 (0.09s)
+--- PASS: TestOffersPatchUnknownIs404 (0.07s)
 === RUN   TestOffersDeactivateHidesFromClient
---- PASS: TestOffersDeactivateHidesFromClient (0.13s)
+--- PASS: TestOffersDeactivateHidesFromClient (0.12s)
 === RUN   TestSuperAdminTagsPanelClient
---- PASS: TestSuperAdminTagsPanelClient (0.08s)
+--- PASS: TestSuperAdminTagsPanelClient (0.07s)
 === RUN   TestRetaggingIsAllowedWhileUnissued
---- PASS: TestRetaggingIsAllowedWhileUnissued (0.08s)
+--- PASS: TestRetaggingIsAllowedWhileUnissued (0.07s)
 === RUN   TestTagIsRefusedOnceIssued
---- PASS: TestTagIsRefusedOnceIssued (0.08s)
+--- PASS: TestTagIsRefusedOnceIssued (0.07s)
 === RUN   TestTagRejectsUnknownValue
---- PASS: TestTagRejectsUnknownValue (0.08s)
+--- PASS: TestTagRejectsUnknownValue (0.07s)
 === RUN   TestTaggingRequiresSuperAdmin
---- PASS: TestTaggingRequiresSuperAdmin (0.20s)
+--- PASS: TestTaggingRequiresSuperAdmin (0.19s)
 === RUN   TestPaymentsEnvelopeStatesTruncation
---- PASS: TestPaymentsEnvelopeStatesTruncation (0.12s)
+--- PASS: TestPaymentsEnvelopeStatesTruncation (0.09s)
 === RUN   TestPingScopeFromQuery
 --- PASS: TestPingScopeFromQuery (0.00s)
 === RUN   TestReleaseGraceAndLocalOnlyRemoval
---- PASS: TestReleaseGraceAndLocalOnlyRemoval (0.24s)
+--- PASS: TestReleaseGraceAndLocalOnlyRemoval (0.20s)
 === RUN   TestPurgeRouteRefusesResellersAndAnonymous
---- PASS: TestPurgeRouteRefusesResellersAndAnonymous (0.33s)
+--- PASS: TestPurgeRouteRefusesResellersAndAnonymous (0.28s)
 === RUN   TestSuperAdminReleaseRequiresAReason
---- PASS: TestSuperAdminReleaseRequiresAReason (0.12s)
+--- PASS: TestSuperAdminReleaseRequiresAReason (0.11s)
 === RUN   TestUsageHourlyBucketsD000
---- PASS: TestUsageHourlyBucketsD000 (0.09s)
+--- PASS: TestUsageHourlyBucketsD000 (0.07s)
 === RUN   TestSpeedHistoryDerivesRateFromCounters
---- PASS: TestSpeedHistoryDerivesRateFromCounters (0.08s)
+--- PASS: TestSpeedHistoryDerivesRateFromCounters (0.07s)
 === RUN   TestNewUsageRoutesRefuseStrangers
 === RUN   TestNewUsageRoutesRefuseStrangers/stranger/usage/hourly
 === RUN   TestNewUsageRoutesRefuseStrangers/anonymous/usage/hourly
 === RUN   TestNewUsageRoutesRefuseStrangers/stranger/speed-history
 === RUN   TestNewUsageRoutesRefuseStrangers/anonymous/speed-history
---- PASS: TestNewUsageRoutesRefuseStrangers (0.10s)
+--- PASS: TestNewUsageRoutesRefuseStrangers (0.08s)
     --- PASS: TestNewUsageRoutesRefuseStrangers/stranger/usage/hourly (0.00s)
     --- PASS: TestNewUsageRoutesRefuseStrangers/anonymous/usage/hourly (0.00s)
     --- PASS: TestNewUsageRoutesRefuseStrangers/stranger/speed-history (0.00s)
@@ -1462,23 +1575,23 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestNewUsageRoutesRefuseMisspelledRange
 --- PASS: TestNewUsageRoutesRefuseMisspelledRange (0.08s)
 === RUN   TestPingHistoryRequiresSampleStore
---- PASS: TestPingHistoryRequiresSampleStore (0.09s)
+--- PASS: TestPingHistoryRequiresSampleStore (0.07s)
 === RUN   TestVPNUsageAgainstCapacity
 --- PASS: TestVPNUsageAgainstCapacity (0.08s)
 === RUN   TestUsageLimitComesFromPanelNotCreateTime
---- PASS: TestUsageLimitComesFromPanelNotCreateTime (0.09s)
+--- PASS: TestUsageLimitComesFromPanelNotCreateTime (0.07s)
 === RUN   TestUsageHistoryOwnerReadsOwnVPN
---- PASS: TestUsageHistoryOwnerReadsOwnVPN (0.08s)
+--- PASS: TestUsageHistoryOwnerReadsOwnVPN (0.07s)
 === RUN   TestUsageHistoryHidesAnotherUsersVPN
---- PASS: TestUsageHistoryHidesAnotherUsersVPN (0.09s)
+--- PASS: TestUsageHistoryHidesAnotherUsersVPN (0.08s)
 === RUN   TestUsageHistoryRequiresAuth
---- PASS: TestUsageHistoryRequiresAuth (0.04s)
+--- PASS: TestUsageHistoryRequiresAuth (0.03s)
 === RUN   TestUsageUnknownVPNIs404
---- PASS: TestUsageUnknownVPNIs404 (0.13s)
+--- PASS: TestUsageUnknownVPNIs404 (0.12s)
 === RUN   TestServerMetricsRoleScoping
---- PASS: TestServerMetricsRoleScoping (0.18s)
+--- PASS: TestServerMetricsRoleScoping (0.16s)
 === RUN   TestSyncStatusIsNotForClients
---- PASS: TestSyncStatusIsNotForClients (0.17s)
+--- PASS: TestSyncStatusIsNotForClients (0.15s)
 === RUN   TestUsageWindowNamedRanges
 --- PASS: TestUsageWindowNamedRanges (0.00s)
 === RUN   TestUsageWindowUnknownRangeIsRefused
@@ -1504,19 +1617,19 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestResolveWindowEchoesOneClock
 --- PASS: TestResolveWindowEchoesOneClock (0.00s)
 === RUN   TestUsageHistorySplitsUpDownTotal
---- PASS: TestUsageHistorySplitsUpDownTotal (0.08s)
+--- PASS: TestUsageHistorySplitsUpDownTotal (0.07s)
 === RUN   TestUsageRangesDifferFromEachOther
---- PASS: TestUsageRangesDifferFromEachOther (0.10s)
+--- PASS: TestUsageRangesDifferFromEachOther (0.08s)
 === RUN   TestUsageRangeTypoIsRefused
 --- PASS: TestUsageRangeTypoIsRefused (0.08s)
 === RUN   TestOrderWithPlanBuildsTheVpnOnConfirm
---- PASS: TestOrderWithPlanBuildsTheVpnOnConfirm (0.12s)
+--- PASS: TestOrderWithPlanBuildsTheVpnOnConfirm (0.11s)
 === RUN   TestConfirmingAPlanlessOrderSettlesCashOnly
 --- PASS: TestConfirmingAPlanlessOrderSettlesCashOnly (0.12s)
 === RUN   TestPlanOrderRefusedWhenSettlementServiceIsMissing
 --- PASS: TestPlanOrderRefusedWhenSettlementServiceIsMissing (0.12s)
 === RUN   TestOfferCreateRefusesAnInboundFromAnotherPanel
---- PASS: TestOfferCreateRefusesAnInboundFromAnotherPanel (0.09s)
+--- PASS: TestOfferCreateRefusesAnInboundFromAnotherPanel (0.08s)
 === RUN   TestClientCannotConfirmPayments
 --- PASS: TestClientCannotConfirmPayments (0.12s)
 === RUN   TestFreeConcurrentCapIsEnforced
@@ -1524,109 +1637,109 @@ ok  	veylix/backend/internal/domain	0.009s
 === RUN   TestFreeClaimUsageIsReadable
 --- PASS: TestFreeClaimUsageIsReadable (0.08s)
 === RUN   TestRefusedCreateRefundsTheFreeClaim
---- PASS: TestRefusedCreateRefundsTheFreeClaim (0.08s)
+--- PASS: TestRefusedCreateRefundsTheFreeClaim (0.07s)
 === RUN   TestVPNLinksAndPingScope
 --- PASS: TestVPNLinksAndPingScope (0.20s)
 === RUN   TestDormantRoutePutsVPNToSleep
---- PASS: TestDormantRoutePutsVPNToSleep (0.08s)
+--- PASS: TestDormantRoutePutsVPNToSleep (0.07s)
 === RUN   TestWakeRouteClearsDormancy
---- PASS: TestWakeRouteClearsDormancy (0.08s)
+--- PASS: TestWakeRouteClearsDormancy (0.07s)
 === RUN   TestDormantIsIdempotent
---- PASS: TestDormantIsIdempotent (0.08s)
+--- PASS: TestDormantIsIdempotent (0.07s)
 === RUN   TestDormantRouteRefusesOtherOwnersVPN
---- PASS: TestDormantRouteRefusesOtherOwnersVPN (0.11s)
+--- PASS: TestDormantRouteRefusesOtherOwnersVPN (0.12s)
 === RUN   TestDormantRouteRefusesAnonymous
 --- PASS: TestDormantRouteRefusesAnonymous (0.08s)
 === RUN   TestUntaggedPanelClientIsSuperAdminOnly
---- PASS: TestUntaggedPanelClientIsSuperAdminOnly (0.25s)
+--- PASS: TestUntaggedPanelClientIsSuperAdminOnly (0.24s)
 === RUN   TestTaggingPublishesPanelClient
 --- PASS: TestTaggingPublishesPanelClient (0.08s)
 === RUN   TestVPNListRejectsUnknownTagFilter
---- PASS: TestVPNListRejectsUnknownTagFilter (0.08s)
+--- PASS: TestVPNListRejectsUnknownTagFilter (0.07s)
 === RUN   TestPanelOutageDegradesToList
---- PASS: TestPanelOutageDegradesToList (0.08s)
+--- PASS: TestPanelOutageDegradesToList (0.07s)
 === RUN   TestUnreadablePanelWithNoLocalRowsIsAnError
---- PASS: TestUnreadablePanelWithNoLocalRowsIsAnError (0.09s)
+--- PASS: TestUnreadablePanelWithNoLocalRowsIsAnError (0.08s)
 === RUN   TestPanelAndLocalRowsMerge
 --- PASS: TestPanelAndLocalRowsMerge (0.08s)
 === RUN   TestAdminConsoleUsesThePanelBackedLister
---- PASS: TestAdminConsoleUsesThePanelBackedLister (0.09s)
+--- PASS: TestAdminConsoleUsesThePanelBackedLister (0.08s)
 === RUN   TestClientProvisionsFreeOffer
 --- PASS: TestClientProvisionsFreeOffer (0.08s)
 === RUN   TestIssuingVPNLocksItsTag
---- PASS: TestIssuingVPNLocksItsTag (0.10s)
+--- PASS: TestIssuingVPNLocksItsTag (0.08s)
 === RUN   TestClientCannotProvisionPremium
 --- PASS: TestClientCannotProvisionPremium (0.08s)
 === RUN   TestVPNRoutesRequireAuth
---- PASS: TestVPNRoutesRequireAuth (0.04s)
+--- PASS: TestVPNRoutesRequireAuth (0.03s)
 === RUN   TestVPNsAreScopedPerOwner
---- PASS: TestVPNsAreScopedPerOwner (0.11s)
+--- PASS: TestVPNsAreScopedPerOwner (0.12s)
 === RUN   TestRevokeRespondsAcceptedUntilConfirmed
---- PASS: TestRevokeRespondsAcceptedUntilConfirmed (0.09s)
+--- PASS: TestRevokeRespondsAcceptedUntilConfirmed (0.08s)
 === RUN   TestRejectedCreateDoesNotLockTag
 --- PASS: TestRejectedCreateDoesNotLockTag (0.08s)
 === RUN   TestVpnListPublishesStatusChangedAt
 --- PASS: TestVpnListPublishesStatusChangedAt (0.12s)
 PASS
-ok  	veylix/backend/internal/httpapi	31.044s
+ok  	veylix/backend/internal/httpapi	25.849s
 === RUN   TestAddStoresTokenSealedAndNeverReturnsIt
---- PASS: TestAddStoresTokenSealedAndNeverReturnsIt (0.25s)
+--- PASS: TestAddStoresTokenSealedAndNeverReturnsIt (0.03s)
 === RUN   TestAddRecordsFailureInsteadOfClaimingActive
---- PASS: TestAddRecordsFailureInsteadOfClaimingActive (0.38s)
+--- PASS: TestAddRecordsFailureInsteadOfClaimingActive (0.01s)
 === RUN   TestAddRejectsInvalidInput
---- PASS: TestAddRejectsInvalidInput (0.17s)
+--- PASS: TestAddRejectsInvalidInput (0.03s)
 === RUN   TestAddRejectsDuplicatePanelURL
---- PASS: TestAddRejectsDuplicatePanelURL (0.24s)
+--- PASS: TestAddRejectsDuplicatePanelURL (0.08s)
 === RUN   TestTestReReadsSealedTokenAndUpdatesStatus
---- PASS: TestTestReReadsSealedTokenAndUpdatesStatus (0.17s)
+--- PASS: TestTestReReadsSealedTokenAndUpdatesStatus (0.03s)
 === RUN   TestTestUnknownIntegrationIsNotFound
---- PASS: TestTestUnknownIntegrationIsNotFound (0.17s)
+--- PASS: TestTestUnknownIntegrationIsNotFound (0.01s)
 === RUN   TestInboundsCachesMetadata
---- PASS: TestInboundsCachesMetadata (0.10s)
+--- PASS: TestInboundsCachesMetadata (0.01s)
 === RUN   TestInboundsReturnsLocalIDNotPanelID
---- PASS: TestInboundsReturnsLocalIDNotPanelID (0.17s)
+--- PASS: TestInboundsReturnsLocalIDNotPanelID (0.05s)
 === RUN   TestDisableAndRemove
---- PASS: TestDisableAndRemove (0.07s)
+--- PASS: TestDisableAndRemove (0.05s)
 === RUN   TestUpdateRotatesTokenAndRevalidatesPanel
---- PASS: TestUpdateRotatesTokenAndRevalidatesPanel (0.23s)
+--- PASS: TestUpdateRotatesTokenAndRevalidatesPanel (0.05s)
 === RUN   TestUpdateRejectsUrlChangeWithoutNewToken
---- PASS: TestUpdateRejectsUrlChangeWithoutNewToken (0.03s)
+--- PASS: TestUpdateRejectsUrlChangeWithoutNewToken (0.05s)
 === RUN   TestUpdateRejectsInvalidPanelURL
---- PASS: TestUpdateRejectsInvalidPanelURL (0.83s)
+--- PASS: TestUpdateRejectsInvalidPanelURL (0.04s)
 === RUN   TestUpdateNeverLeaksTheTokenInAudit
---- PASS: TestUpdateNeverLeaksTheTokenInAudit (0.11s)
+--- PASS: TestUpdateNeverLeaksTheTokenInAudit (0.03s)
 === RUN   TestPurgeDeletesTheWholeServer
---- PASS: TestPurgeDeletesTheWholeServer (0.20s)
+--- PASS: TestPurgeDeletesTheWholeServer (0.05s)
 === RUN   TestPurgeRefusesWhenVpnInstancesExist
---- PASS: TestPurgeRefusesWhenVpnInstancesExist (0.17s)
+--- PASS: TestPurgeRefusesWhenVpnInstancesExist (0.06s)
 === RUN   TestPanelClientsReportsPanelTruth
---- PASS: TestPanelClientsReportsPanelTruth (0.29s)
+--- PASS: TestPanelClientsReportsPanelTruth (0.03s)
 === RUN   TestServerClientListShowsBuyer
---- PASS: TestServerClientListShowsBuyer (0.50s)
+--- PASS: TestServerClientListShowsBuyer (0.04s)
 === RUN   TestPanelClientsJoinsTagAndAssignment
---- PASS: TestPanelClientsJoinsTagAndAssignment (0.35s)
+--- PASS: TestPanelClientsJoinsTagAndAssignment (0.01s)
 === RUN   TestPanelClientsKeepsLargeTrafficLimits
---- PASS: TestPanelClientsKeepsLargeTrafficLimits (0.41s)
+--- PASS: TestPanelClientsKeepsLargeTrafficLimits (0.03s)
 === RUN   TestPanelClientsLimitIsNotScaledTwice
---- PASS: TestPanelClientsLimitIsNotScaledTwice (0.57s)
+--- PASS: TestPanelClientsLimitIsNotScaledTwice (0.01s)
 === RUN   TestPanelClientsTreatsRevokedAsNotAssigned
---- PASS: TestPanelClientsTreatsRevokedAsNotAssigned (0.30s)
+--- PASS: TestPanelClientsTreatsRevokedAsNotAssigned (0.05s)
 === RUN   TestPanelClientsPerformsNoWrites
---- PASS: TestPanelClientsPerformsNoWrites (0.18s)
+--- PASS: TestPanelClientsPerformsNoWrites (0.05s)
 === RUN   TestAuditTrailIsWrittenWithoutSecrets
---- PASS: TestAuditTrailIsWrittenWithoutSecrets (0.23s)
+--- PASS: TestAuditTrailIsWrittenWithoutSecrets (0.01s)
 === RUN   TestDevicesReadsThePanel
---- PASS: TestDevicesReadsThePanel (0.13s)
+--- PASS: TestDevicesReadsThePanel (0.00s)
 === RUN   TestDevicesEmptyEmailIsRejected
---- PASS: TestDevicesEmptyEmailIsRejected (0.44s)
+--- PASS: TestDevicesEmptyEmailIsRejected (0.00s)
 === RUN   TestRevokeDeviceConfirmsTheRemoval
 --- PASS: TestRevokeDeviceConfirmsTheRemoval (0.02s)
 === RUN   TestRevokeDeviceRefusesUnconfirmedRemoval
---- PASS: TestRevokeDeviceRefusesUnconfirmedRemoval (0.02s)
+--- PASS: TestRevokeDeviceRefusesUnconfirmedRemoval (0.04s)
 === RUN   TestRevokeAlreadyAbsentDeviceIsSuccess
---- PASS: TestRevokeAlreadyAbsentDeviceIsSuccess (0.01s)
+--- PASS: TestRevokeAlreadyAbsentDeviceIsSuccess (0.02s)
 PASS
-ok  	veylix/backend/internal/integrations	6.723s
+ok  	veylix/backend/internal/integrations	0.886s
 === RUN   TestUnconfiguredSenderRefuses
 --- PASS: TestUnconfiguredSenderRefuses (0.00s)
 === RUN   TestConfiguredNeedsHostAndFrom
@@ -1642,7 +1755,7 @@ ok  	veylix/backend/internal/integrations	6.723s
 === RUN   TestSendFailsFastWhenTheRelayIsDown
 --- PASS: TestSendFailsFastWhenTheRelayIsDown (0.00s)
 PASS
-ok  	veylix/backend/internal/mail	0.005s
+ok  	veylix/backend/internal/mail	0.008s
 === RUN   TestHealthParsesRealPanelPayload
 --- PASS: TestHealthParsesRealPanelPayload (0.00s)
 === RUN   TestHealthMapsAuthFailuresToReauthRequired
@@ -1654,7 +1767,7 @@ ok  	veylix/backend/internal/mail	0.005s
 === RUN   TestInboundsUsesOptionsEndpoint
 --- PASS: TestInboundsUsesOptionsEndpoint (0.00s)
 === RUN   TestGetIsRetriedOnTransportFailure
---- PASS: TestGetIsRetriedOnTransportFailure (0.90s)
+--- PASS: TestGetIsRetriedOnTransportFailure (0.91s)
 === RUN   TestPostIsNeverRetried
 --- PASS: TestPostIsNeverRetried (0.00s)
 === RUN   TestAddClientSendsDocumentedBody
@@ -1752,35 +1865,35 @@ ok  	veylix/backend/internal/mail	0.005s
 === RUN   TestMetadataBlockedEvenWithPrivatePolicy
 --- PASS: TestMetadataBlockedEvenWithPrivatePolicy (0.00s)
 PASS
-ok  	veylix/backend/internal/panel	3.023s
+ok  	veylix/backend/internal/panel	3.027s
 === RUN   TestCustomOrderNeedsServerBeforeRelease
---- PASS: TestCustomOrderNeedsServerBeforeRelease (0.15s)
+--- PASS: TestCustomOrderNeedsServerBeforeRelease (0.05s)
 === RUN   TestCustomOrderReleasesWithItsOwnSpec
---- PASS: TestCustomOrderReleasesWithItsOwnSpec (0.44s)
+--- PASS: TestCustomOrderReleasesWithItsOwnSpec (0.03s)
 === RUN   TestReleaseTargetMustMatchServer
---- PASS: TestReleaseTargetMustMatchServer (0.15s)
+--- PASS: TestReleaseTargetMustMatchServer (0.03s)
 === RUN   TestOrderNamesTheConfirmer
---- PASS: TestOrderNamesTheConfirmer (0.07s)
+--- PASS: TestOrderNamesTheConfirmer (0.04s)
 === RUN   TestConfirmPaymentBuildsVPN
---- PASS: TestConfirmPaymentBuildsVPN (0.08s)
+--- PASS: TestConfirmPaymentBuildsVPN (0.03s)
 === RUN   TestPaymentAmountComesFromPlan
---- PASS: TestPaymentAmountComesFromPlan (0.09s)
+--- PASS: TestPaymentAmountComesFromPlan (0.04s)
 === RUN   TestConfirmPaymentPanelFailureLeavesOrderPending
---- PASS: TestConfirmPaymentPanelFailureLeavesOrderPending (0.07s)
+--- PASS: TestConfirmPaymentPanelFailureLeavesOrderPending (0.04s)
 === RUN   TestConfirmIsNotRepeatable
---- PASS: TestConfirmIsNotRepeatable (0.08s)
+--- PASS: TestConfirmIsNotRepeatable (0.04s)
 === RUN   TestConfirmRequiresTheRightActor
---- PASS: TestConfirmRequiresTheRightActor (0.08s)
+--- PASS: TestConfirmRequiresTheRightActor (0.04s)
 === RUN   TestResellerConfirmsOwnPlanOrder
---- PASS: TestResellerConfirmsOwnPlanOrder (0.08s)
+--- PASS: TestResellerConfirmsOwnPlanOrder (0.03s)
 PASS
-ok  	veylix/backend/internal/payments	1.294s
+ok  	veylix/backend/internal/payments	0.386s
 === RUN   TestPanelEmailIsClientAndKind
---- PASS: TestPanelEmailIsClientAndKind (0.14s)
+--- PASS: TestPanelEmailIsClientAndKind (0.07s)
 === RUN   TestPanelSlotsOnlyMoveForward
---- PASS: TestPanelSlotsOnlyMoveForward (0.09s)
+--- PASS: TestPanelSlotsOnlyMoveForward (0.04s)
 === RUN   TestPanelSubIdStaysDeterministic
---- PASS: TestPanelSubIdStaysDeterministic (0.09s)
+--- PASS: TestPanelSubIdStaysDeterministic (0.03s)
 === RUN   TestFreeOfferIsFixedAtTwoDevices
 --- PASS: TestFreeOfferIsFixedAtTwoDevices (0.00s)
 === RUN   TestPremiumOfferKeepsItsDeviceLimit
@@ -1792,200 +1905,200 @@ ok  	veylix/backend/internal/payments	1.294s
 === RUN   TestSpecSetsExpiryFromDuration
 --- PASS: TestSpecSetsExpiryFromDuration (0.00s)
 === RUN   TestProtocolDetailIsExposed
---- PASS: TestProtocolDetailIsExposed (0.06s)
+--- PASS: TestProtocolDetailIsExposed (0.04s)
 === RUN   TestProtocolReportsOutageHonestly
---- PASS: TestProtocolReportsOutageHonestly (0.07s)
+--- PASS: TestProtocolReportsOutageHonestly (0.05s)
 === RUN   TestLiveTrafficRate
 --- PASS: TestLiveTrafficRate (0.06s)
 === RUN   TestLiveTrafficNeedsTwoReadings
---- PASS: TestLiveTrafficNeedsTwoReadings (0.07s)
+--- PASS: TestLiveTrafficNeedsTwoReadings (0.05s)
 === RUN   TestBuildClientRequestSendsBothLimits
 --- PASS: TestBuildClientRequestSendsBothLimits (0.00s)
 === RUN   TestPayloadRoundTripPreservesLimits
 --- PASS: TestPayloadRoundTripPreservesLimits (0.00s)
 === RUN   TestReconcileSkipsDuplicateCreate
---- PASS: TestReconcileSkipsDuplicateCreate (0.26s)
+--- PASS: TestReconcileSkipsDuplicateCreate (0.08s)
 === RUN   TestReconcileCreatesWhenAbsent
---- PASS: TestReconcileCreatesWhenAbsent (0.07s)
+--- PASS: TestReconcileCreatesWhenAbsent (0.06s)
 === RUN   TestReconcileBacksOffWhenPanelDown
---- PASS: TestReconcileBacksOffWhenPanelDown (0.08s)
+--- PASS: TestReconcileBacksOffWhenPanelDown (0.05s)
 === RUN   TestReconcileStopsAfterMaxAttempts
---- PASS: TestReconcileStopsAfterMaxAttempts (0.08s)
+--- PASS: TestReconcileStopsAfterMaxAttempts (0.06s)
 === RUN   TestReconcileRetriesBelowMaxAttempts
---- PASS: TestReconcileRetriesBelowMaxAttempts (0.09s)
+--- PASS: TestReconcileRetriesBelowMaxAttempts (0.07s)
 === RUN   TestPanelEmailFromKey
 --- PASS: TestPanelEmailFromKey (0.00s)
 === RUN   TestOutboxIsIdempotent
---- PASS: TestOutboxIsIdempotent (0.13s)
+--- PASS: TestOutboxIsIdempotent (0.07s)
 === RUN   TestRevokeRequiresVerification
---- PASS: TestRevokeRequiresVerification (0.07s)
+--- PASS: TestRevokeRequiresVerification (0.06s)
 === RUN   TestOwnershipIsEnforced
 --- PASS: TestOwnershipIsEnforced (0.07s)
 === RUN   TestFreeOfferRules
---- PASS: TestFreeOfferRules (0.15s)
+--- PASS: TestFreeOfferRules (0.11s)
 === RUN   TestReplaceCreatesTheNewVPNBeforeReleasingTheOld
---- PASS: TestReplaceCreatesTheNewVPNBeforeReleasingTheOld (0.08s)
+--- PASS: TestReplaceCreatesTheNewVPNBeforeReleasingTheOld (0.05s)
 === RUN   TestReplaceBuildsADifferentVPNThenReleasesTheOld
---- PASS: TestReplaceBuildsADifferentVPNThenReleasesTheOld (0.10s)
+--- PASS: TestReplaceBuildsADifferentVPNThenReleasesTheOld (0.06s)
 === RUN   TestReplaceRefusesAnotherOwnersVPN
---- PASS: TestReplaceRefusesAnotherOwnersVPN (0.07s)
+--- PASS: TestReplaceRefusesAnotherOwnersVPN (0.05s)
 === RUN   TestReplaceRefusesWhenNoClaimRemains
---- PASS: TestReplaceRefusesWhenNoClaimRemains (0.08s)
+--- PASS: TestReplaceRefusesWhenNoClaimRemains (0.05s)
 === RUN   TestReplaceRefusesAReleasedVPN
---- PASS: TestReplaceRefusesAReleasedVPN (0.08s)
+--- PASS: TestReplaceRefusesAReleasedVPN (0.06s)
 === RUN   TestReplaceRefusesAKindChange
---- PASS: TestReplaceRefusesAKindChange (0.07s)
+--- PASS: TestReplaceRefusesAKindChange (0.05s)
 === RUN   TestReplaceWorksAtTheConcurrentCap
 --- PASS: TestReplaceWorksAtTheConcurrentCap (0.07s)
 === RUN   TestCreateProvisionsAndConfirms
---- PASS: TestCreateProvisionsAndConfirms (0.08s)
+--- PASS: TestCreateProvisionsAndConfirms (0.06s)
 === RUN   TestQuotaIsEnforcedUnderConcurrency
     service_test.go:333: ok=1 quotaErr=0, want exactly 1 success and 1 refusal; unexpected errors: req 0 -> provisioning: insert instance: database is locked (5) (SQLITE_BUSY)
---- FAIL: TestQuotaIsEnforcedUnderConcurrency (0.08s)
+--- FAIL: TestQuotaIsEnforcedUnderConcurrency (0.06s)
 === RUN   TestUnreachablePanelIsUnavailableNotRevoked
---- PASS: TestUnreachablePanelIsUnavailableNotRevoked (0.10s)
+--- PASS: TestUnreachablePanelIsUnavailableNotRevoked (0.05s)
 === RUN   TestAmbiguousWriteIsQueuedNotAssumed
 --- PASS: TestAmbiguousWriteIsQueuedNotAssumed (0.07s)
 === RUN   TestVerifyPanelMarksAbsentVPNUnavailable
---- PASS: TestVerifyPanelMarksAbsentVPNUnavailable (0.08s)
+--- PASS: TestVerifyPanelMarksAbsentVPNUnavailable (0.06s)
 === RUN   TestVerifyPanelLeavesLiveVPNAlone
---- PASS: TestVerifyPanelLeavesLiveVPNAlone (0.06s)
+--- PASS: TestVerifyPanelLeavesLiveVPNAlone (0.08s)
 === RUN   TestVerifyPanelRefusesWhenPanelUnreadable
 --- PASS: TestVerifyPanelRefusesWhenPanelUnreadable (0.07s)
 === RUN   TestSuspendReportsPanelFailureNotNotFound
---- PASS: TestSuspendReportsPanelFailureNotNotFound (0.09s)
+--- PASS: TestSuspendReportsPanelFailureNotNotFound (0.07s)
 === RUN   TestRemoveAbsentDeletesLocalRecordOnly
---- PASS: TestRemoveAbsentDeletesLocalRecordOnly (0.09s)
+--- PASS: TestRemoveAbsentDeletesLocalRecordOnly (0.06s)
 === RUN   TestCreateRefusesOfferWithoutInbound
---- PASS: TestCreateRefusesOfferWithoutInbound (0.08s)
+--- PASS: TestCreateRefusesOfferWithoutInbound (0.07s)
 === RUN   TestCreateSendsThePanelsInboundNumber
---- PASS: TestCreateSendsThePanelsInboundNumber (0.08s)
+--- PASS: TestCreateSendsThePanelsInboundNumber (0.05s)
 === RUN   TestCreateRefusesInboundFromAnotherServer
---- PASS: TestCreateRefusesInboundFromAnotherServer (0.09s)
+--- PASS: TestCreateRefusesInboundFromAnotherServer (0.05s)
 === RUN   TestPanelRejectionLeavesNoVPNRow
---- PASS: TestPanelRejectionLeavesNoVPNRow (0.08s)
+--- PASS: TestPanelRejectionLeavesNoVPNRow (0.05s)
 === RUN   TestPanelRejectionDoesNotClaimRevocation
---- PASS: TestPanelRejectionDoesNotClaimRevocation (0.10s)
+--- PASS: TestPanelRejectionDoesNotClaimRevocation (0.05s)
 === RUN   TestRemoveAbsentRefusesLiveClient
---- PASS: TestRemoveAbsentRefusesLiveClient (0.09s)
+--- PASS: TestRemoveAbsentRefusesLiveClient (0.07s)
 === RUN   TestRemoveAbsentRefusesClientRole
---- PASS: TestRemoveAbsentRefusesClientRole (0.10s)
+--- PASS: TestRemoveAbsentRefusesClientRole (0.07s)
 === RUN   TestWriteThatLandedIsAdopted
 --- PASS: TestWriteThatLandedIsAdopted (0.08s)
 === RUN   TestUnownedPremiumPlanNeedsSuperAdminConfirm
---- PASS: TestUnownedPremiumPlanNeedsSuperAdminConfirm (0.10s)
+--- PASS: TestUnownedPremiumPlanNeedsSuperAdminConfirm (0.07s)
 === RUN   TestResellerOwnPlanNeedsNoApproval
---- PASS: TestResellerOwnPlanNeedsNoApproval (0.08s)
+--- PASS: TestResellerOwnPlanNeedsNoApproval (0.07s)
 === RUN   TestResellerCannotReleaseForeignPlan
---- PASS: TestResellerCannotReleaseForeignPlan (0.08s)
+--- PASS: TestResellerCannotReleaseForeignPlan (0.06s)
 === RUN   TestResellerCannotReleaseOnUnassignedServer
 --- PASS: TestResellerCannotReleaseOnUnassignedServer (0.08s)
 === RUN   TestPlanSlotsLimitReleases
---- PASS: TestPlanSlotsLimitReleases (0.07s)
+--- PASS: TestPlanSlotsLimitReleases (0.08s)
 === RUN   TestForcePurgeKeepsThePanelClient
---- PASS: TestForcePurgeKeepsThePanelClient (0.09s)
+--- PASS: TestForcePurgeKeepsThePanelClient (0.08s)
 === RUN   TestSpecOverridesPackageLimits
 --- PASS: TestSpecOverridesPackageLimits (0.06s)
 === RUN   TestSpecIncompleteIsRefused
---- PASS: TestSpecIncompleteIsRefused (0.08s)
+--- PASS: TestSpecIncompleteIsRefused (0.06s)
 FAIL
-FAIL	veylix/backend/internal/provisioning	4.199s
+FAIL	veylix/backend/internal/provisioning	2.998s
 === RUN   TestStaleSuspendedVPNIsSetAsideAfterItsWindow
---- PASS: TestStaleSuspendedVPNIsSetAsideAfterItsWindow (0.24s)
+--- PASS: TestStaleSuspendedVPNIsSetAsideAfterItsWindow (0.07s)
 === RUN   TestExpiredVPNUsesTheShorterWindow
---- PASS: TestExpiredVPNUsesTheShorterWindow (0.08s)
+--- PASS: TestExpiredVPNUsesTheShorterWindow (0.06s)
 === RUN   TestServerUnavailableIsNeverSwept
 --- PASS: TestServerUnavailableIsNeverSwept (0.08s)
 === RUN   TestReportModeChangesNothing
---- PASS: TestReportModeChangesNothing (0.08s)
+--- PASS: TestReportModeChangesNothing (0.05s)
 === RUN   TestReportModeAuditSaysNothingChanged
---- PASS: TestReportModeAuditSaysNothingChanged (0.11s)
+--- PASS: TestReportModeAuditSaysNothingChanged (0.06s)
 === RUN   TestEnforceModeRecordsUndoWindowAndKeptClient
---- PASS: TestEnforceModeRecordsUndoWindowAndKeptClient (0.10s)
+--- PASS: TestEnforceModeRecordsUndoWindowAndKeptClient (0.06s)
 === RUN   TestSweepDoesNotDeleteTheRow
---- PASS: TestSweepDoesNotDeleteTheRow (0.06s)
+--- PASS: TestSweepDoesNotDeleteTheRow (0.05s)
 === RUN   TestActiveVPNIsNeverSwept
---- PASS: TestActiveVPNIsNeverSwept (0.08s)
+--- PASS: TestActiveVPNIsNeverSwept (0.06s)
 === RUN   TestUnsetClockIsNotTreatedAsAncient
---- PASS: TestUnsetClockIsNotTreatedAsAncient (0.08s)
+--- PASS: TestUnsetClockIsNotTreatedAsAncient (0.05s)
 === RUN   TestStoreRefusesServerUnavailableAsLifecycleStatus
---- PASS: TestStoreRefusesServerUnavailableAsLifecycleStatus (0.08s)
+--- PASS: TestStoreRefusesServerUnavailableAsLifecycleStatus (0.07s)
 === RUN   TestSweepIsIdempotent
---- PASS: TestSweepIsIdempotent (0.07s)
+--- PASS: TestSweepIsIdempotent (0.05s)
 === RUN   TestReleaseOpensThreeDayWindow
---- PASS: TestReleaseOpensThreeDayWindow (0.09s)
+--- PASS: TestReleaseOpensThreeDayWindow (0.08s)
 === RUN   TestReleaseMarksVPNReleased
---- PASS: TestReleaseMarksVPNReleased (0.09s)
+--- PASS: TestReleaseMarksVPNReleased (0.07s)
 === RUN   TestReleaseCapturesStatusBefore
---- PASS: TestReleaseCapturesStatusBefore (0.09s)
+--- PASS: TestReleaseCapturesStatusBefore (0.06s)
 === RUN   TestReleaseDefaultsReason
---- PASS: TestReleaseDefaultsReason (0.07s)
+--- PASS: TestReleaseDefaultsReason (0.06s)
 === RUN   TestReleaseTwiceIsRefused
---- PASS: TestReleaseTwiceIsRefused (0.07s)
+--- PASS: TestReleaseTwiceIsRefused (0.06s)
 === RUN   TestReleaseOtherClientsVPNIsNotFound
---- PASS: TestReleaseOtherClientsVPNIsNotFound (0.07s)
+--- PASS: TestReleaseOtherClientsVPNIsNotFound (0.05s)
 === RUN   TestReleaseMissingVPNIsNotFound
---- PASS: TestReleaseMissingVPNIsNotFound (0.11s)
+--- PASS: TestReleaseMissingVPNIsNotFound (0.07s)
 === RUN   TestReleaseWithoutIdentityIsRefused
---- PASS: TestReleaseWithoutIdentityIsRefused (0.08s)
+--- PASS: TestReleaseWithoutIdentityIsRefused (0.05s)
 === RUN   TestReleaseRecordsAudit
---- PASS: TestReleaseRecordsAudit (0.07s)
+--- PASS: TestReleaseRecordsAudit (0.05s)
 === RUN   TestReleaseSurvivesNilAuditLogger
---- PASS: TestReleaseSurvivesNilAuditLogger (0.08s)
+--- PASS: TestReleaseSurvivesNilAuditLogger (0.05s)
 === RUN   TestRestoreInsideWindowSucceeds
---- PASS: TestRestoreInsideWindowSucceeds (0.09s)
+--- PASS: TestRestoreInsideWindowSucceeds (0.05s)
 === RUN   TestRestoreAtDeadlineSucceeds
---- PASS: TestRestoreAtDeadlineSucceeds (0.09s)
+--- PASS: TestRestoreAtDeadlineSucceeds (0.06s)
 === RUN   TestRestoreAfterDeadlineIsRefused
---- PASS: TestRestoreAfterDeadlineIsRefused (0.07s)
+--- PASS: TestRestoreAfterDeadlineIsRefused (0.05s)
 === RUN   TestRestoreIsNotRepeatable
---- PASS: TestRestoreIsNotRepeatable (0.09s)
+--- PASS: TestRestoreIsNotRepeatable (0.05s)
 === RUN   TestRestoreOtherClientsReleaseIsNotFound
---- PASS: TestRestoreOtherClientsReleaseIsNotFound (0.08s)
+--- PASS: TestRestoreOtherClientsReleaseIsNotFound (0.06s)
 === RUN   TestRestoreMissingReleaseIsNotFound
---- PASS: TestRestoreMissingReleaseIsNotFound (0.08s)
+--- PASS: TestRestoreMissingReleaseIsNotFound (0.05s)
 === RUN   TestPurgeSkipsReleaseStillInWindow
---- PASS: TestPurgeSkipsReleaseStillInWindow (0.07s)
+--- PASS: TestPurgeSkipsReleaseStillInWindow (0.05s)
 === RUN   TestPurgeSkipsReleaseAtDeadline
 --- PASS: TestPurgeSkipsReleaseAtDeadline (0.06s)
 === RUN   TestPurgeRemovesExpiredRelease
---- PASS: TestPurgeRemovesExpiredRelease (0.08s)
+--- PASS: TestPurgeRemovesExpiredRelease (0.07s)
 === RUN   TestPurgeDeletesChildrenInDependencyOrder
---- PASS: TestPurgeDeletesChildrenInDependencyOrder (0.10s)
+--- PASS: TestPurgeDeletesChildrenInDependencyOrder (0.06s)
 === RUN   TestPurgeIsIdempotent
---- PASS: TestPurgeIsIdempotent (0.07s)
+--- PASS: TestPurgeIsIdempotent (0.06s)
 === RUN   TestPurgeSkipsReleaseRestoredSinceSelection
---- PASS: TestPurgeSkipsReleaseRestoredSinceSelection (0.10s)
+--- PASS: TestPurgeSkipsReleaseRestoredSinceSelection (0.07s)
 === RUN   TestPurgeSkipsRestoredRelease
 --- PASS: TestPurgeSkipsRestoredRelease (0.07s)
 === RUN   TestPurgeAuditNamesWhatWasDeleted
 --- PASS: TestPurgeAuditNamesWhatWasDeleted (0.07s)
 === RUN   TestPurgeAuditHasNoActor
---- PASS: TestPurgeAuditHasNoActor (0.09s)
+--- PASS: TestPurgeAuditHasNoActor (0.07s)
 === RUN   TestListClientIsForcedToOwnTimeline
---- PASS: TestListClientIsForcedToOwnTimeline (0.07s)
+--- PASS: TestListClientIsForcedToOwnTimeline (0.06s)
 === RUN   TestListResellerCannotReadAnotherClientsTimeline
---- PASS: TestListResellerCannotReadAnotherClientsTimeline (0.07s)
+--- PASS: TestListResellerCannotReadAnotherClientsTimeline (0.05s)
 === RUN   TestListSuperAdminCanReadAnyClientTimeline
---- PASS: TestListSuperAdminCanReadAnyClientTimeline (0.07s)
+--- PASS: TestListSuperAdminCanReadAnyClientTimeline (0.05s)
 === RUN   TestListEmptyForClientWithNoReleases
---- PASS: TestListEmptyForClientWithNoReleases (0.09s)
+--- PASS: TestListEmptyForClientWithNoReleases (0.06s)
 === RUN   TestPurgeRetainsTheReleaseTrail
---- PASS: TestPurgeRetainsTheReleaseTrail (0.07s)
+--- PASS: TestPurgeRetainsTheReleaseTrail (0.08s)
 === RUN   TestPurgeNoLongerCascadesTheReleaseRow
---- PASS: TestPurgeNoLongerCascadesTheReleaseRow (0.13s)
+--- PASS: TestPurgeNoLongerCascadesTheReleaseRow (0.06s)
 === RUN   TestPurgedReleaseRemembersItsPanelIdentity
---- PASS: TestPurgedReleaseRemembersItsPanelIdentity (0.09s)
+--- PASS: TestPurgedReleaseRemembersItsPanelIdentity (0.05s)
 === RUN   TestPurgedReleaseSurvivesTheClientTimeline
---- PASS: TestPurgedReleaseSurvivesTheClientTimeline (0.08s)
+--- PASS: TestPurgedReleaseSurvivesTheClientTimeline (0.06s)
 === RUN   TestReleaseTombstoneIsNotPending
---- PASS: TestReleaseTombstoneIsNotPending (0.09s)
+--- PASS: TestReleaseTombstoneIsNotPending (0.06s)
 === RUN   TestPackageNeverImportsThePanel
 --- PASS: TestPackageNeverImportsThePanel (0.00s)
 === RUN   TestPurgeWorksWithNoPanelConfigured
---- PASS: TestPurgeWorksWithNoPanelConfigured (0.08s)
+--- PASS: TestPurgeWorksWithNoPanelConfigured (0.07s)
 PASS
-ok  	veylix/backend/internal/releases	3.927s
+ok  	veylix/backend/internal/releases	2.755s
 === RUN   TestSaveSealsTheSecretAndNeverReturnsIt
 --- PASS: TestSaveSealsTheSecretAndNeverReturnsIt (0.00s)
 === RUN   TestResolvePrefersDatabaseOverEnvironment
@@ -2001,79 +2114,79 @@ ok  	veylix/backend/internal/releases	3.927s
 === RUN   TestOnGoogleChangeFiresWithTheResolvedValue
 --- PASS: TestOnGoogleChangeFiresWithTheResolvedValue (0.00s)
 PASS
-ok  	veylix/backend/internal/settings	0.007s
+ok  	veylix/backend/internal/settings	0.003s
 === RUN   TestAssignKeepsThePanelName
---- PASS: TestAssignKeepsThePanelName (0.08s)
+--- PASS: TestAssignKeepsThePanelName (0.06s)
 === RUN   TestAssignRefusesAnAlreadyHeldPanelClient
---- PASS: TestAssignRefusesAnAlreadyHeldPanelClient (0.07s)
+--- PASS: TestAssignRefusesAnAlreadyHeldPanelClient (0.05s)
 === RUN   TestAssignRefusesNonClientTarget
---- PASS: TestAssignRefusesNonClientTarget (0.07s)
+--- PASS: TestAssignRefusesNonClientTarget (0.08s)
 === RUN   TestAssignThenRenameUsesSlots
---- PASS: TestAssignThenRenameUsesSlots (0.08s)
+--- PASS: TestAssignThenRenameUsesSlots (0.07s)
 === RUN   TestAssignIsPerCustomer
---- PASS: TestAssignIsPerCustomer (0.10s)
+--- PASS: TestAssignIsPerCustomer (0.05s)
 === RUN   TestClientVPNCountIsSellerScoped
---- PASS: TestClientVPNCountIsSellerScoped (0.08s)
+--- PASS: TestClientVPNCountIsSellerScoped (0.05s)
 === RUN   TestAuditLogIsAppendOnly
---- PASS: TestAuditLogIsAppendOnly (0.09s)
+--- PASS: TestAuditLogIsAppendOnly (0.05s)
 === RUN   TestAgeFromBirthday
 --- PASS: TestAgeFromBirthday (0.00s)
 === RUN   TestFreeConcurrentCapIsThree
 --- PASS: TestFreeConcurrentCapIsThree (0.07s)
 === RUN   TestReleaseDoesNotRefundMonthlySlot
---- PASS: TestReleaseDoesNotRefundMonthlySlot (0.08s)
+--- PASS: TestReleaseDoesNotRefundMonthlySlot (0.05s)
 === RUN   TestMonthlyWindowRollsOver
---- PASS: TestMonthlyWindowRollsOver (0.11s)
+--- PASS: TestMonthlyWindowRollsOver (0.04s)
 === RUN   TestFreeCapsArePerServer
---- PASS: TestFreeCapsArePerServer (0.08s)
+--- PASS: TestFreeCapsArePerServer (0.05s)
 === RUN   TestListClientsAdminShape
---- PASS: TestListClientsAdminShape (0.09s)
+--- PASS: TestListClientsAdminShape (0.04s)
 === RUN   TestListClientsAdminFilters
---- PASS: TestListClientsAdminFilters (0.10s)
+--- PASS: TestListClientsAdminFilters (0.05s)
 === RUN   TestClientDetailAggregate
---- PASS: TestClientDetailAggregate (0.09s)
+--- PASS: TestClientDetailAggregate (0.04s)
 === RUN   TestClientBlockRevokesSessions
---- PASS: TestClientBlockRevokesSessions (0.07s)
+--- PASS: TestClientBlockRevokesSessions (0.03s)
 === RUN   TestClientFreeLimitOverride
---- PASS: TestClientFreeLimitOverride (0.09s)
+--- PASS: TestClientFreeLimitOverride (0.05s)
 === RUN   TestListClientsAdminOffsetFollowsClampedLimit
 === RUN   TestListClientsAdminOffsetFollowsClampedLimit/sane_page_size
 === RUN   TestListClientsAdminOffsetFollowsClampedLimit/limit_above_the_ceiling
 === RUN   TestListClientsAdminOffsetFollowsClampedLimit/limit_of_zero
 === RUN   TestListClientsAdminOffsetFollowsClampedLimit/negative_limit
 === RUN   TestListClientsAdminOffsetFollowsClampedLimit/negative_page
---- PASS: TestListClientsAdminOffsetFollowsClampedLimit (0.07s)
+--- PASS: TestListClientsAdminOffsetFollowsClampedLimit (0.06s)
     --- PASS: TestListClientsAdminOffsetFollowsClampedLimit/sane_page_size (0.00s)
     --- PASS: TestListClientsAdminOffsetFollowsClampedLimit/limit_above_the_ceiling (0.00s)
     --- PASS: TestListClientsAdminOffsetFollowsClampedLimit/limit_of_zero (0.00s)
     --- PASS: TestListClientsAdminOffsetFollowsClampedLimit/negative_limit (0.00s)
     --- PASS: TestListClientsAdminOffsetFollowsClampedLimit/negative_page (0.00s)
 === RUN   TestBlockAndUnblockVPN
---- PASS: TestBlockAndUnblockVPN (0.06s)
+--- PASS: TestBlockAndUnblockVPN (0.05s)
 === RUN   TestMethodChangeIsRecorded
---- PASS: TestMethodChangeIsRecorded (0.08s)
+--- PASS: TestMethodChangeIsRecorded (0.05s)
 === RUN   TestMethodChangeToSameIsNoop
---- PASS: TestMethodChangeToSameIsNoop (0.09s)
+--- PASS: TestMethodChangeToSameIsNoop (0.05s)
 === RUN   TestMethodChangeIsPayerOnly
---- PASS: TestMethodChangeIsPayerOnly (0.08s)
+--- PASS: TestMethodChangeIsPayerOnly (0.05s)
 === RUN   TestProofChannelIsRecorded
---- PASS: TestProofChannelIsRecorded (0.09s)
+--- PASS: TestProofChannelIsRecorded (0.07s)
 === RUN   TestLifecycleMigrationBackfillsToMigrationTime
---- PASS: TestLifecycleMigrationBackfillsToMigrationTime (0.08s)
+--- PASS: TestLifecycleMigrationBackfillsToMigrationTime (0.06s)
 === RUN   TestLifecycleMigrationIsIdempotent
---- PASS: TestLifecycleMigrationIsIdempotent (0.07s)
+--- PASS: TestLifecycleMigrationIsIdempotent (0.05s)
 === RUN   TestMigration0017PreservesUsers
---- PASS: TestMigration0017PreservesUsers (0.03s)
+--- PASS: TestMigration0017PreservesUsers (0.02s)
 === RUN   TestMigration0019RepairsSplitAssignments
 --- PASS: TestMigration0019RepairsSplitAssignments (0.07s)
 === RUN   TestOfferPriceRoundTrips
---- PASS: TestOfferPriceRoundTrips (0.08s)
+--- PASS: TestOfferPriceRoundTrips (0.05s)
 === RUN   TestUpdateOfferChangesPrice
---- PASS: TestUpdateOfferChangesPrice (0.13s)
+--- PASS: TestUpdateOfferChangesPrice (0.07s)
 === RUN   TestArchiveOfferRemovesItWithoutDestroyingIt
---- PASS: TestArchiveOfferRemovesItWithoutDestroyingIt (0.07s)
+--- PASS: TestArchiveOfferRemovesItWithoutDestroyingIt (0.06s)
 === RUN   TestDeleteOfferRefusesOneThatHasBeenSold
---- PASS: TestDeleteOfferRefusesOneThatHasBeenSold (0.12s)
+--- PASS: TestDeleteOfferRefusesOneThatHasBeenSold (0.05s)
 === RUN   TestOverviewQueriesUseIndexes
 === RUN   TestOverviewQueriesUseIndexes/monthly_trend
     overview_index_test.go:50: plan: SEARCH payment_records USING INDEX idx_pay_status (status=?) | USE TEMP B-TREE FOR GROUP BY | 
@@ -2081,199 +2194,199 @@ ok  	veylix/backend/internal/settings	0.007s
     overview_index_test.go:50: plan: SEARCH payment_records USING INDEX idx_pay_status (status=?) | 
 === RUN   TestOverviewQueriesUseIndexes/quota_usage
     overview_index_test.go:50: plan: SEARCH vpn_assignments USING COVERING INDEX idx_assign_seller (seller_user_id=? AND status=?) | 
---- PASS: TestOverviewQueriesUseIndexes (0.08s)
+--- PASS: TestOverviewQueriesUseIndexes (0.05s)
     --- PASS: TestOverviewQueriesUseIndexes/monthly_trend (0.00s)
     --- PASS: TestOverviewQueriesUseIndexes/month_window (0.00s)
     --- PASS: TestOverviewQueriesUseIndexes/quota_usage (0.00s)
 === RUN   TestPaymentTotalsNetRevenue
---- PASS: TestPaymentTotalsNetRevenue (0.09s)
+--- PASS: TestPaymentTotalsNetRevenue (0.06s)
 === RUN   TestPaymentTotalsIgnoresUndatedConfirmations
---- PASS: TestPaymentTotalsIgnoresUndatedConfirmations (0.08s)
+--- PASS: TestPaymentTotalsIgnoresUndatedConfirmations (0.06s)
 === RUN   TestPaymentTotalsRefusesToSumCurrencies
---- PASS: TestPaymentTotalsRefusesToSumCurrencies (0.11s)
+--- PASS: TestPaymentTotalsRefusesToSumCurrencies (0.06s)
 === RUN   TestPaymentTotalsOnAnEmptyDatabase
 --- PASS: TestPaymentTotalsOnAnEmptyDatabase (0.07s)
 === RUN   TestResellerHealthCountsTheThingsOnlyAnOwnerCanFix
---- PASS: TestResellerHealthCountsTheThingsOnlyAnOwnerCanFix (0.08s)
+--- PASS: TestResellerHealthCountsTheThingsOnlyAnOwnerCanFix (0.06s)
 === RUN   TestPaymentListIsCappedButTheCountIsNot
---- PASS: TestPaymentListIsCappedButTheCountIsNot (0.11s)
+--- PASS: TestPaymentListIsCappedButTheCountIsNot (0.07s)
 === RUN   TestPaymentCountMatchesTheListScope
 === RUN   TestPaymentCountMatchesTheListScope/super_admin
 === RUN   TestPaymentCountMatchesTheListScope/admin
 === RUN   TestPaymentCountMatchesTheListScope/client
---- PASS: TestPaymentCountMatchesTheListScope (0.07s)
+--- PASS: TestPaymentCountMatchesTheListScope (0.05s)
     --- PASS: TestPaymentCountMatchesTheListScope/super_admin (0.00s)
     --- PASS: TestPaymentCountMatchesTheListScope/admin (0.00s)
     --- PASS: TestPaymentCountMatchesTheListScope/client (0.00s)
 === RUN   TestPaymentCountRespectsThePendingFilter
---- PASS: TestPaymentCountRespectsThePendingFilter (0.06s)
+--- PASS: TestPaymentCountRespectsThePendingFilter (0.05s)
 === RUN   TestPaymentCountOnAnEmptyDatabase
 --- PASS: TestPaymentCountOnAnEmptyDatabase (0.06s)
 === RUN   TestPaymentListNamesWhoPlacedIt
---- PASS: TestPaymentListNamesWhoPlacedIt (0.10s)
+--- PASS: TestPaymentListNamesWhoPlacedIt (0.05s)
 === RUN   TestPaymentListStatesAnAbsentPackageAsEmpty
---- PASS: TestPaymentListStatesAnAbsentPackageAsEmpty (0.05s)
+--- PASS: TestPaymentListStatesAnAbsentPackageAsEmpty (0.03s)
 === RUN   TestClaimPlanSlotIsAtomic
---- PASS: TestClaimPlanSlotIsAtomic (0.05s)
+--- PASS: TestClaimPlanSlotIsAtomic (0.04s)
 === RUN   TestClaimPlanSlotUnlimited
---- PASS: TestClaimPlanSlotUnlimited (0.06s)
+--- PASS: TestClaimPlanSlotUnlimited (0.05s)
 === RUN   TestCheckPlanRelease
---- PASS: TestCheckPlanRelease (0.11s)
+--- PASS: TestCheckPlanRelease (0.05s)
 === RUN   TestCheckPlanReleaseFreeIsUngated
 --- PASS: TestCheckPlanReleaseFreeIsUngated (0.05s)
 === RUN   TestPricingFallsBackToPlatformDefault
---- PASS: TestPricingFallsBackToPlatformDefault (0.06s)
+--- PASS: TestPricingFallsBackToPlatformDefault (0.05s)
 === RUN   TestServerRateOverridesGlobal
---- PASS: TestServerRateOverridesGlobal (0.06s)
+--- PASS: TestServerRateOverridesGlobal (0.04s)
 === RUN   TestSavePricingIsUpsert
---- PASS: TestSavePricingIsUpsert (0.04s)
+--- PASS: TestSavePricingIsUpsert (0.05s)
 === RUN   TestPricingSeededRowIsZeroNotFake
 --- PASS: TestPricingSeededRowIsZeroNotFake (0.04s)
 === RUN   TestPricingMissingScopeIsAnError
---- PASS: TestPricingMissingScopeIsAnError (0.06s)
+--- PASS: TestPricingMissingScopeIsAnError (0.05s)
 === RUN   TestProfilePatchOnlyTouchesNamedFields
---- PASS: TestProfilePatchOnlyTouchesNamedFields (0.07s)
+--- PASS: TestProfilePatchOnlyTouchesNamedFields (0.04s)
 === RUN   TestUsernameIsUnique
---- PASS: TestUsernameIsUnique (0.07s)
+--- PASS: TestUsernameIsUnique (0.04s)
 === RUN   TestEmailChangeLifecycle
---- PASS: TestEmailChangeLifecycle (0.05s)
+--- PASS: TestEmailChangeLifecycle (0.06s)
 === RUN   TestEmailChangeSupersedeAndBurn
---- PASS: TestEmailChangeSupersedeAndBurn (0.06s)
+--- PASS: TestEmailChangeSupersedeAndBurn (0.05s)
 === RUN   TestReleaseMarksReleasedAndNeverServerUnavailable
 --- PASS: TestReleaseMarksReleasedAndNeverServerUnavailable (0.06s)
 === RUN   TestPurgeReturnsSnapshotBeforeDeleting
---- PASS: TestPurgeReturnsSnapshotBeforeDeleting (0.06s)
+--- PASS: TestPurgeReturnsSnapshotBeforeDeleting (0.05s)
 === RUN   TestPanelTruthSchemaIsPresent
---- PASS: TestPanelTruthSchemaIsPresent (0.06s)
+--- PASS: TestPanelTruthSchemaIsPresent (0.05s)
 === RUN   TestPanelClientTagValuesAreConstrained
 --- PASS: TestPanelClientTagValuesAreConstrained (0.05s)
 === RUN   TestPanelClientTagIsUniquePerClient
---- PASS: TestPanelClientTagIsUniquePerClient (0.06s)
+--- PASS: TestPanelClientTagIsUniquePerClient (0.05s)
 === RUN   TestPlanMoneySchemaIsPresent
---- PASS: TestPlanMoneySchemaIsPresent (0.06s)
+--- PASS: TestPlanMoneySchemaIsPresent (0.04s)
 === RUN   TestPlanDefaultsKeepLegacyRowsMeaningful
---- PASS: TestPlanDefaultsKeepLegacyRowsMeaningful (0.05s)
+--- PASS: TestPlanDefaultsKeepLegacyRowsMeaningful (0.03s)
 === RUN   TestPaymentTargetDefaultsToNullAndIsReadable
---- PASS: TestPaymentTargetDefaultsToNullAndIsReadable (0.07s)
+--- PASS: TestPaymentTargetDefaultsToNullAndIsReadable (0.03s)
 === RUN   TestPlanPurchaseRequiresRealPlan
---- PASS: TestPlanPurchaseRequiresRealPlan (0.07s)
+--- PASS: TestPlanPurchaseRequiresRealPlan (0.05s)
 === RUN   TestListStaffIsStaffOnly
---- PASS: TestListStaffIsStaffOnly (0.07s)
+--- PASS: TestListStaffIsStaffOnly (0.04s)
 === RUN   TestListStaffFilters
---- PASS: TestListStaffFilters (0.07s)
+--- PASS: TestListStaffFilters (0.04s)
 === RUN   TestStaffDetailNamesTheBook
---- PASS: TestStaffDetailNamesTheBook (0.07s)
+--- PASS: TestStaffDetailNamesTheBook (0.03s)
 === RUN   TestStaffQuotaUsedCountsSales
---- PASS: TestStaffQuotaUsedCountsSales (0.08s)
+--- PASS: TestStaffQuotaUsedCountsSales (0.04s)
 === RUN   TestMigrateIsIdempotent
---- PASS: TestMigrateIsIdempotent (0.08s)
+--- PASS: TestMigrateIsIdempotent (0.04s)
 === RUN   TestPragmasAreApplied
---- PASS: TestPragmasAreApplied (0.04s)
+--- PASS: TestPragmasAreApplied (0.03s)
 === RUN   TestTxRollbackLeavesNoRows
---- PASS: TestTxRollbackLeavesNoRows (0.12s)
+--- PASS: TestTxRollbackLeavesNoRows (0.03s)
 === RUN   TestDuplicatePanelEmailIsRejected
---- PASS: TestDuplicatePanelEmailIsRejected (0.06s)
+--- PASS: TestDuplicatePanelEmailIsRejected (0.03s)
 === RUN   TestTagLocksOnceIssued
---- PASS: TestTagLocksOnceIssued (0.06s)
+--- PASS: TestTagLocksOnceIssued (0.03s)
 === RUN   TestUntaggedClientHasNoTag
---- PASS: TestUntaggedClientHasNoTag (0.06s)
+--- PASS: TestUntaggedClientHasNoTag (0.03s)
 === RUN   TestSetClientTagRejectsUnknownValue
 --- PASS: TestSetClientTagRejectsUnknownValue (0.04s)
 === RUN   TestLockIsIdempotent
---- PASS: TestLockIsIdempotent (0.06s)
+--- PASS: TestLockIsIdempotent (0.05s)
 === RUN   TestTransferMovesOwner
---- PASS: TestTransferMovesOwner (0.06s)
+--- PASS: TestTransferMovesOwner (0.04s)
 === RUN   TestTransferKeepsPanelIdentity
---- PASS: TestTransferKeepsPanelIdentity (0.06s)
+--- PASS: TestTransferKeepsPanelIdentity (0.05s)
 === RUN   TestTransferKeepsTagAndLock
---- PASS: TestTransferKeepsTagAndLock (0.06s)
+--- PASS: TestTransferKeepsTagAndLock (0.04s)
 === RUN   TestTransferRefusesSelf
---- PASS: TestTransferRefusesSelf (0.06s)
+--- PASS: TestTransferRefusesSelf (0.04s)
 === RUN   TestTransferRefusesNonClient
---- PASS: TestTransferRefusesNonClient (0.06s)
+--- PASS: TestTransferRefusesNonClient (0.04s)
 === RUN   TestTransferRefusesTerminal
---- PASS: TestTransferRefusesTerminal (0.06s)
+--- PASS: TestTransferRefusesTerminal (0.03s)
 === RUN   TestTransferRefusesReleased
---- PASS: TestTransferRefusesReleased (0.05s)
+--- PASS: TestTransferRefusesReleased (0.04s)
 === RUN   TestTransferRefusesUnknownVPN
---- PASS: TestTransferRefusesUnknownVPN (0.06s)
+--- PASS: TestTransferRefusesUnknownVPN (0.04s)
 === RUN   TestTransferRefusesBlockedClient
---- PASS: TestTransferRefusesBlockedClient (0.06s)
+--- PASS: TestTransferRefusesBlockedClient (0.04s)
 === RUN   TestTransferLeavesNothingBehindOnRefusal
---- PASS: TestTransferLeavesNothingBehindOnRefusal (0.06s)
+--- PASS: TestTransferLeavesNothingBehindOnRefusal (0.04s)
 === RUN   TestTransferClosesOldAssignment
---- PASS: TestTransferClosesOldAssignment (0.06s)
+--- PASS: TestTransferClosesOldAssignment (0.05s)
 === RUN   TestTransferMovesFreeClaim
---- PASS: TestTransferMovesFreeClaim (0.06s)
+--- PASS: TestTransferMovesFreeClaim (0.04s)
 === RUN   TestTransferWithoutFreeClaimReportsNoMove
 --- PASS: TestTransferWithoutFreeClaimReportsNoMove (0.05s)
 === RUN   TestTransferWritesHistory
---- PASS: TestTransferWritesHistory (0.06s)
+--- PASS: TestTransferWritesHistory (0.04s)
 PASS
-ok  	veylix/backend/internal/store	6.398s
+ok  	veylix/backend/internal/store	4.327s
 === RUN   TestMetricsRecordNetworkRate
---- PASS: TestMetricsRecordNetworkRate (0.09s)
+--- PASS: TestMetricsRecordNetworkRate (0.06s)
 === RUN   TestMetricsTreatCounterResetAsZero
---- PASS: TestMetricsTreatCounterResetAsZero (0.08s)
+--- PASS: TestMetricsTreatCounterResetAsZero (0.05s)
 === RUN   TestSyncMirrorsPanelLimits
---- PASS: TestSyncMirrorsPanelLimits (0.11s)
+--- PASS: TestSyncMirrorsPanelLimits (0.06s)
 === RUN   TestSyncMirrorIsIdempotent
---- PASS: TestSyncMirrorIsIdempotent (0.07s)
+--- PASS: TestSyncMirrorIsIdempotent (0.06s)
 === RUN   TestSyncWritesMirrorOnceForLegacyRows
---- PASS: TestSyncWritesMirrorOnceForLegacyRows (0.05s)
+--- PASS: TestSyncWritesMirrorOnceForLegacyRows (0.07s)
 === RUN   TestSyncClearsMirrorWhenVerificationFails
-2026/11/10 23:34:12 INFO sync: reconciled VPN presence server_id=1 absent=0 unverified=1
---- PASS: TestSyncClearsMirrorWhenVerificationFails (0.07s)
+2026/12/05 01:15:48 INFO sync: reconciled VPN presence server_id=1 absent=0 unverified=1
+--- PASS: TestSyncClearsMirrorWhenVerificationFails (0.06s)
 === RUN   TestSchedulerSkipsOverlappingTicks
-2026/11/10 23:34:12 INFO sync scheduler started interval=20ms
-2026/11/10 23:34:13 WARN sync: server pass failed server_id=1 err="sync: list local vpns: context canceled" duration_ms=121
-2026/11/10 23:34:13 INFO sync scheduler stopped
---- PASS: TestSchedulerSkipsOverlappingTicks (0.48s)
+2026/12/05 01:15:49 INFO sync scheduler started interval=20ms
+2026/12/05 01:15:49 WARN sync: server pass failed server_id=1 err="sync: list local vpns: context canceled" duration_ms=121
+2026/12/05 01:15:49 INFO sync scheduler stopped
+--- PASS: TestSchedulerSkipsOverlappingTicks (0.46s)
 === RUN   TestSchedulerDisabledWhenIntervalIsZero
---- PASS: TestSchedulerDisabledWhenIntervalIsZero (0.16s)
+--- PASS: TestSchedulerDisabledWhenIntervalIsZero (0.18s)
 === RUN   TestSchedulerStopIsIdempotent
 --- PASS: TestSchedulerStopIsIdempotent (0.00s)
 === RUN   TestSyncRecordsSnapshotAndLifetime
---- PASS: TestSyncRecordsSnapshotAndLifetime (0.06s)
+--- PASS: TestSyncRecordsSnapshotAndLifetime (0.08s)
 === RUN   TestSyncAccumulatesAcrossPasses
 --- PASS: TestSyncAccumulatesAcrossPasses (0.07s)
 === RUN   TestSyncSurvivesRemoteResetEndToEnd
---- PASS: TestSyncSurvivesRemoteResetEndToEnd (0.09s)
+--- PASS: TestSyncSurvivesRemoteResetEndToEnd (0.06s)
 === RUN   TestSyncIsolatesAFailingServer
-2026/11/10 23:34:13 WARN sync: server pass failed server_id=999 err="sync: server unreachable: panel offline" duration_ms=1
---- PASS: TestSyncIsolatesAFailingServer (0.05s)
+2026/12/05 01:15:49 WARN sync: server pass failed server_id=999 err="sync: server unreachable: panel offline" duration_ms=1
+--- PASS: TestSyncIsolatesAFailingServer (0.06s)
 === RUN   TestSyncFailureNeverRevokes
-2026/11/10 23:34:13 WARN sync: server pass failed server_id=1 err="sync: server unreachable: connection refused" duration_ms=0
---- PASS: TestSyncFailureNeverRevokes (0.06s)
+2026/12/05 01:15:49 WARN sync: server pass failed server_id=1 err="sync: server unreachable: connection refused" duration_ms=0
+--- PASS: TestSyncFailureNeverRevokes (0.08s)
 === RUN   TestSyncPaginatesThroughEveryClient
-2026/11/10 23:34:13 INFO sync: panel no longer holds this VPN; marked unavailable vpn_id=1 panel_email=a@panel.test from=ACTIVE
-2026/11/10 23:34:13 INFO sync: reconciled VPN presence server_id=1 absent=1 unverified=0
---- PASS: TestSyncPaginatesThroughEveryClient (0.07s)
+2026/12/05 01:15:50 INFO sync: panel no longer holds this VPN; marked unavailable vpn_id=1 panel_email=a@panel.test from=ACTIVE
+2026/12/05 01:15:50 INFO sync: reconciled VPN presence server_id=1 absent=1 unverified=0
+--- PASS: TestSyncPaginatesThroughEveryClient (0.06s)
 === RUN   TestSyncTimesOutOneServerOnly
-2026/11/10 23:34:14 WARN sync: server pass failed server_id=7 err="sync: server unreachable: read page 1: context deadline exceeded" duration_ms=150
---- PASS: TestSyncTimesOutOneServerOnly (0.21s)
+2026/12/05 01:15:50 WARN sync: server pass failed server_id=7 err="sync: server unreachable: read page 1: context deadline exceeded" duration_ms=150
+--- PASS: TestSyncTimesOutOneServerOnly (0.20s)
 === RUN   TestSyncMarksExpiredAndDepleted
---- PASS: TestSyncMarksExpiredAndDepleted (0.05s)
+--- PASS: TestSyncMarksExpiredAndDepleted (0.06s)
 === RUN   TestSyncMarksTrafficDepleted
---- PASS: TestSyncMarksTrafficDepleted (0.07s)
+--- PASS: TestSyncMarksTrafficDepleted (0.05s)
 === RUN   TestSyncLeavesDormantVPNStatusAlone
-2026/11/10 23:34:14 INFO sync: panel no longer holds this VPN; marked unavailable vpn_id=1 panel_email=a@panel.test from=ACTIVE
-2026/11/10 23:34:14 INFO sync: reconciled VPN presence server_id=1 absent=1 unverified=0
---- PASS: TestSyncLeavesDormantVPNStatusAlone (0.09s)
+2026/12/05 01:15:50 INFO sync: panel no longer holds this VPN; marked unavailable vpn_id=1 panel_email=a@panel.test from=ACTIVE
+2026/12/05 01:15:50 INFO sync: reconciled VPN presence server_id=1 absent=1 unverified=0
+--- PASS: TestSyncLeavesDormantVPNStatusAlone (0.06s)
 === RUN   TestSyncMarksVerifiedAbsentClient
-2026/11/10 23:34:14 INFO sync: panel no longer holds this VPN; marked unavailable vpn_id=1 panel_email=a@panel.test from=ACTIVE
-2026/11/10 23:34:14 INFO sync: reconciled VPN presence server_id=1 absent=1 unverified=0
---- PASS: TestSyncMarksVerifiedAbsentClient (0.07s)
+2026/12/05 01:15:50 INFO sync: panel no longer holds this VPN; marked unavailable vpn_id=1 panel_email=a@panel.test from=ACTIVE
+2026/12/05 01:15:50 INFO sync: reconciled VPN presence server_id=1 absent=1 unverified=0
+--- PASS: TestSyncMarksVerifiedAbsentClient (0.06s)
 === RUN   TestSyncDoesNotMarkWhenVerificationFails
-2026/11/10 23:34:14 INFO sync: reconciled VPN presence server_id=1 absent=0 unverified=1
---- PASS: TestSyncDoesNotMarkWhenVerificationFails (0.07s)
+2026/12/05 01:15:50 INFO sync: reconciled VPN presence server_id=1 absent=0 unverified=1
+--- PASS: TestSyncDoesNotMarkWhenVerificationFails (0.06s)
 === RUN   TestSyncKeepsStatusWhenClientExistsButPageWasShort
-2026/11/10 23:34:14 INFO sync: reconciled VPN presence server_id=1 absent=0 unverified=1
---- PASS: TestSyncKeepsStatusWhenClientExistsButPageWasShort (0.07s)
+2026/12/05 01:15:50 INFO sync: reconciled VPN presence server_id=1 absent=0 unverified=1
+--- PASS: TestSyncKeepsStatusWhenClientExistsButPageWasShort (0.06s)
 === RUN   TestSyncReflectsPanelDisable
---- PASS: TestSyncReflectsPanelDisable (0.08s)
+--- PASS: TestSyncReflectsPanelDisable (0.06s)
 === RUN   TestSyncIsIdempotentWithinOneSecond
---- PASS: TestSyncIsIdempotentWithinOneSecond (0.08s)
+--- PASS: TestSyncIsIdempotentWithinOneSecond (0.07s)
 === RUN   TestFoldAccumulatesDelta
 --- PASS: TestFoldAccumulatesDelta (0.00s)
 === RUN   TestFoldSurvivesRemoteReset
@@ -2299,7 +2412,7 @@ ok  	veylix/backend/internal/store	6.398s
     --- PASS: TestLifetimeExceeded/exactly_at_limit (0.00s)
     --- PASS: TestLifetimeExceeded/over_limit (0.00s)
 PASS
-ok  	veylix/backend/internal/sync	2.317s
+ok  	veylix/backend/internal/sync	2.089s
 === RUN   TestCompareVersions
 --- PASS: TestCompareVersions (0.00s)
 === RUN   TestParseVersion
@@ -2335,5 +2448,5 @@ ok  	veylix/backend/internal/sync	2.317s
 === RUN   TestGitHubFetcherRequiresARepo
 --- PASS: TestGitHubFetcherRequiresARepo (0.00s)
 PASS
-ok  	veylix/backend/internal/versioning	0.006s
+ok  	veylix/backend/internal/versioning	0.009s
 FAIL
