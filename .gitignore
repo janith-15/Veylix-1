@@ -65,3 +65,6 @@ records/_scratch-archive/
 # Transient working files in records/ (a commit message drafted for `git commit
 # -F`, a captured run). The evidence file itself carries the date; these do not.
 records/_*
+
+# Local push staging directory - never a part of the tree.
+_push-bundle/

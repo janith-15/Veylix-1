@@ -23,9 +23,20 @@ const pollGap = time.Second
 // repoSlug is the GitHub repository the release channel reads from. It is
 // configurable because a fork must update from its own releases, and because the
 // test suite points it at a local server.
+// repoSlug is the <owner>/<name> whose releases this install follows. It comes
+// from VEYLIX_REPO, which install.sh writes into veylix.env from the --repo flag
+// or the built-in default. The fallback is the real upstream, NOT a placeholder:
+// leaving a placeholder here made `versions` print "repo: your-org/veylix" and
+// refuse to list anything, so update and downgrade were dead on every host
+// installed without an explicit --repo. Measured on a live install: the
+// installed binary reports v1.0.1 while `vey versions` could not read the feed.
 func repoSlug() string {
-	return envOr("VEYLIX_REPO", "your-org/veylix")
+	return envOr("VEYLIX_REPO", defaultRepo)
 }
+
+// defaultRepo is the repository this project ships from. One constant, so a fork
+// changes it in one place and install.sh's own default stays in step.
+const defaultRepo = "janith-15/Veylix-1"
 
 func releaseBaseURL(repo, ver string) string {
 	if ver == "" || ver == "latest" {

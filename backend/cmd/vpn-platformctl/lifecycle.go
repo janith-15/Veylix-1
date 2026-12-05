@@ -504,6 +504,33 @@ func reinstallBanner(domain string, dryRun bool) {
 	out("")
 }
 
+// readEnvKey returns the raw value of key from an env file, and whether it was
+// present with a non-empty value.
+//
+// It exists so callers that need the whole value (a URL, whose scheme matters)
+// do not re-implement the file format. configuredDomain parses the same file for
+// a different reason, and both must agree on the edge cases: a leading `#` is a
+// comment, quotes are stripped, and a trailing CR from a CRLF file is trimmed.
+func readEnvKey(envFile, key string) (string, bool) {
+	data, err := os.ReadFile(envFile)
+	if err != nil {
+		return "", false
+	}
+	prefix := key + "="
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#") || !strings.HasPrefix(line, prefix) {
+			continue
+		}
+		v := strings.Trim(strings.TrimSpace(strings.TrimPrefix(line, prefix)), `"'`)
+		if v == "" {
+			return "", false
+		}
+		return v, true
+	}
+	return "", false
+}
+
 // configuredDomain returns the public hostname recorded in veylix.env, or "".
 func configuredDomain(envFile string) string {
 	data, err := os.ReadFile(envFile)
@@ -525,6 +552,33 @@ func configuredDomain(envFile string) string {
 		return v
 	}
 	return ""
+}
+
+// servingScheme reports the scheme this install actually serves: "https" when
+// VEYLIX_PUBLIC_BASE_URL says so, "http" otherwise.
+//
+// It exists because the port listing assumed 443 meant TLS. A --http install has
+// no TLS listener at all - Caddy serves plaintext on 80 - yet `ports` printed
+// "customers reach: https://<ip>", a URL that cannot connect, and called 443
+// "the port customers type". The env file already records the truth; read it
+// rather than infer from a port number.
+func servingScheme(envFile string) string {
+	data, err := os.ReadFile(envFile)
+	if err != nil {
+		return "https"
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "VEYLIX_PUBLIC_BASE_URL=") {
+			continue
+		}
+		v := strings.Trim(strings.TrimPrefix(line, "VEYLIX_PUBLIC_BASE_URL="), `"'`)
+		if strings.HasPrefix(v, "http://") {
+			return "http"
+		}
+		return "https"
+	}
+	return "https"
 }
 
 // appPort returns the loopback port veylixd is configured to listen on, read

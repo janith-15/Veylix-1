@@ -5462,6 +5462,735 @@ machine (Windows intercepts the unroutable address). What is proven is that the
 flags are on every call and that the gate fails when one is removed. A real
 offline host is the only place the timing can be measured.
 
+---
+
+## D-133 · Three blockers found only by running on a real 3X-UI VPS
+
+**Status:** fixed and pushed. Every decision from D-127 to D-132 was found by
+reading code and testing the installer on Windows. This one was found by
+running the documented one-liner on the owner's actual Ubuntu 24.04 box with
+3X-UI already installed — and it failed three times in a row on things no test
+on this machine could have seen.
+
+### 1. `sudo bash <(curl …)` dies with `/dev/fd/63: No such file or directory`
+
+```
+root@dnj-vm-3:~# sudo bash <(curl -Ls .../install.sh)
+bash: /dev/fd/63: No such file or directory
+EXIT=127
+```
+
+`sudo` closes every descriptor above 2, and process substitution is a
+descriptor. The child `bash` is handed a path that no longer points anywhere.
+Exit 127, one line, **no installer output at all** — nothing inside `install.sh`
+can fix this, because the failure happens before a single line of it runs.
+
+A guard was added that detects the shape and names the two forms that work.
+**It cannot fire**, because bash never starts. That is recorded rather than
+papered over: the honest fix is documentation, and `docs/INSTALL.md` and
+`docs/PUSH_GUIDE.md` now teach `curl -Ls … | sudo bash` and
+`sudo bash -c "$(curl -Ls …)"`, both verified working on the host.
+
+### 2. A non-root run failed on a file name nobody has heard of
+
+```
+/run/veylix-install.lock: Permission denied
+install.sh: ERROR: cannot open lock file /run/veylix-install.lock
+```
+
+`/run` is `drwxr-xr-x root:root`, so `bash <(curl …)` as the default cloud user
+cannot create the lock. The real problem is "you forgot sudo". `acquire_lock`
+ran **before** `need_root`, so the operator got a message about a lock path
+instead of the one action that fixes it.
+
+`need_root` now runs first, before anything that needs privilege. Measured
+after the fix: `install.sh: ERROR: must run as root - re-run with sudo`.
+
+### 3. `--http` validated port 443, which 3X-UI legitimately owns
+
+```
+install.sh: ERROR: port 443 is already in use.
+```
+
+`--http` binds ONE public port and no TLS listener. Checking 443 refused the
+exact host the mode exists for — a VPS where Xray already holds 443. It now
+checks only the port it actually binds.
+
+Found in the same message: the repair command interpolated an empty `$DOMAIN`,
+printing `sudo ./install.sh --domain  --http-port 8080`. That is not a command;
+it is a paste-ready error, inside the one line meant to rescue the install. It
+now branches on whether a domain was given.
+
+**Evidence:** `install.selftest.sh` **152 PASS / 0 FAIL**. T21 adds seven
+checks, including a line-number proof that `need_root` precedes `acquire_lock`
+inside `main()`.
+
+**What this decision really records:** gates written from reading code test what
+the author already believed. Three of these needed a foreign host to surface.
+
+---
+
+## D-134 · Caddy was never installed, and prose was being executed
+
+**Status:** fixed and pushed. Found on the same live host, once the install
+began reaching phase 9.
+
+### Caddy was reported missing and the install continued
+
+```bash
+if ! have caddy; then
+    warn "caddy is not installed. Install it from ..."
+    INCOMPLETE=1
+    return 0
+fi
+```
+
+A clean host finished with `veylixd` on `127.0.0.1:8080`, **nothing on port 80**,
+and a banner reading `VEYLIX is installed` beside a URL that did not answer.
+Measured: `/api/ready` 200 on loopback, `:80` returned `000`. That is the false
+success rule 3/5 forbids, written by the installer itself.
+
+3X-UI installs what it needs; that is the bar this product set for itself. Caddy
+is now installed: the distribution package first, the official apt repository
+second, every apt call carrying `Acquire::*::Timeout` so an unreachable mirror
+cannot hang the install. If both fail, the manual commands are printed — a host
+behind an egress firewall must not be left guessing. `--dry-run` prints the plan.
+
+### A backtick in an unquoted heredoc was EXECUTED
+
+`report()` prints its banner with `<<EOF`. One line read:
+
+```
+The control menu is `sudo vey`. Every future change is in it
+```
+
+bash ran `sudo vey` as a command inside the banner. It and the next literal
+produced, in the middle of a successful install:
+
+```
+main: command substitution: line 1462: syntax error near unexpected token
+main: command substitution: line 1462: `vpn-platformctl <command>'
+```
+
+followed by the full `vpn-platformctl` usage text. Both lines are plain prose
+now. Unquoted heredocs stay — they interpolate `$base` and the fingerprints — so
+the rule is "no backtick inside one", not "quote them all".
+
+**The gate was wrong first.** It matched with `grep '\x60'`, which never matches
+a backtick without `-P`. It reported PASS with the bug reintroduced. A negative
+control caught it — which is the entire reason this project keeps them. It now
+extracts the heredoc range with `sed` and matches a real backtick, and the
+control fails by name.
+
+---
+
+## D-135 · The release bundle was older than the installer
+
+**Status:** fixed, and **this was the reason none of the earlier fixes helped.**
+
+Measured, not inferred:
+
+| | bytes | port placeholders |
+|---|---|---|
+| `deploy/Caddyfile` on `main` | 2638 | `http_port`, `https_port`, `__HTTPS_PORT__` |
+| `veylix-deploy.tar.gz` in release `v1.0.0` | 1851 | **none** |
+
+`v1.0.0` was published before the port/address contract existed. Its Caddyfile
+holds a bare `vpn.example.com {` and no placeholders at all, so:
+
+- the `sed` found nothing to replace,
+- the leftover-placeholder check therefore found nothing and passed,
+- `caddy validate` accepted it — it *is* valid, just for the wrong site,
+- the site went live for a domain nobody configured,
+- `install.sh` printed `VEYLIX is installed` regardless.
+
+On the box, `http://127.0.0.1/` returned Caddy's stock
+`<title>Caddy works!</title>` while `veylixd` answered 200 on loopback. Both
+services `active`. No error anywhere.
+
+**install.sh reads the deployment templates from the LATEST RELEASE.** So an
+installer fix does not reach a host until a release is republished. Every commit
+from D-127 to D-134 was necessary and none of them was sufficient.
+
+Two changes:
+
+1. The render is verified **positively**. "No leftovers" is not proof; the file
+   must contain the address the install planned. If it does not, the template
+   predates the contract, the install stops, and the message says the bundle is
+   older than the installer.
+2. `v1.0.1` was published with the matching bundle (2638 bytes), verified to
+   render before any further testing.
+
+**A negative check cannot catch a no-op.** That is the lesson.
+
+---
+
+## D-136 · The third `[ ] && die` — it aborted the install in silence
+
+**Status:** fixed and pushed.
+
+The install reached `ready: schema_version=29 ui=embedded:114_files` and stopped.
+RC=1, no error, no next phase. Three full runs looked like an installer that
+simply ends early.
+
+```bash
+[ "$ui" = "not_embedded" ] && die "this binary has no embedded UI..."
+```
+
+`$ui` is `embedded:114_files`, so the test is FALSE. Under `set -e` a false test
+at statement position ends the compound command at status 1, so the function
+returns 1 and the script dies — and `die` never runs, so **nothing is printed**.
+The message meant to explain a bad artifact is exactly the thing skipped.
+
+Third instance of the shape (D-129, D-130). **First one that got through the
+gate**, because the gate excused it:
+
+```bash
+grep -vE '&&[[:space:]]*(die|exit)[[:space:]]'
+```
+
+"a test whose right-hand side is die/exit is intentional: it is meant to stop."
+That reasoning is wrong. `[ test ] && die` stops *silently* when the test fails,
+which is the common case. The deliberate-stop idiom is `[ test ] || die`. The
+exemption is gone.
+
+Two negative controls were written before one worked — the first appended at
+end-of-file where `guards.sh` sources it and died on `set -u` before the gate
+ran, reporting `PASS=0`. Both said so rather than claiming a catch.
+
+---
+
+## D-137 · `ready_field` polled :8080 while the app ran on :18080
+
+**Status:** fixed and pushed. Traced with `bash -x`, not reasoned about.
+
+```
+++ ready_field ui
+++ local field=ui url=http://127.0.0.1:8080/api/ready     <- wrong port
+++ curl -s --max-time 5 http://127.0.0.1:8080/api/ready   <- refused
++ ui=
++ release_lock /run/veylix-install.lock                    <- EXIT trap
+```
+
+`ready_field` in `common.sh` defaulted its URL to `http://127.0.0.1:8080`, and
+`install.sh` called it with no URL. `choose_ports` had picked **18080** because
+8080 was busy, so the poll asked the wrong port, got nothing, and returned "".
+D-136's sentinel then compared "" and the install died.
+
+- `ready_field` no longer defaults to a hardcoded port. An empty default means
+  "the caller must name the probe", enforced by an early `return 0`.
+- `install.sh` passes `http://127.0.0.1:$APP_PORT/api/ready`, and treats an empty
+  `ui` as a refused read with its own sentence.
+- The same bare `&&`-chain was found in `wait_for_ready`, `detect_os` and
+  `has_tty`. The first two were real aborts; `has_tty` was correct as a
+  predicate but indistinguishable from the footgun, so all three are `if`-blocks.
+
+**T17 now scans `common.sh` as well as `install.sh`.** The previous version read
+only `install.sh`, which is why three instances survived in the sourced library.
+It also excludes lines containing `||` — the correct deliberate-stop idiom — and
+skips comments. The first version flagged the comment that documents the bug,
+which would have taught the next reader to stop explaining.
+
+---
+
+## D-138 · A filter that finds nothing must not kill the installer
+
+**Status:** fixed and pushed. Traced, again with `bash -x`.
+
+Phase 9 aborted immediately after the `sed` that wrote a **correct** Caddyfile:
+
+```bash
+leftovers=$(grep -o '__[A-Z_]*PORT__' /etc/caddy/Caddyfile.veylix-new | sort -u)
+```
+
+`grep` exits 1 when nothing matches — which here is the **good** outcome, because
+it means every placeholder was replaced. As the last command in the substitution
+the assignment inherits status 1, and under `set -e` the installer dies with no
+message. The one check that proves the render worked was also the thing that
+aborted on success.
+
+Five more of the same were exposed by grepping the class: `list_versions`
+(release tag grep), `verify_checksum` (awk SHA lookup), `detect_os` (sed of
+`ID=`), `check_disk` (`df | awk`), `check_ram` (`awk` of MemTotal). Each could
+silently abort on a host where the filter legitimately matched nothing. All six
+now end in `|| true`, with the reason written where it happens.
+
+---
+
+## D-139 · The Caddyfile was unreadable by the service that needs it
+
+**Status:** fixed and pushed.
+
+```
+Valid configuration
+Error: reading config file: open /etc/caddy/Caddyfile: permission denied
+USER=caddy
+```
+
+The rendered file was `-rw-------  root root`. `generate_secrets` sets
+`umask 077` earlier in the same process, so the `>"$CADDYFILE.veylix-new"`
+redirect inherited it and the `mv` preserved the mode. Caddy runs as `caddy` and
+expects 0644; it could not read the config it had just been validated with.
+`caddy validate` runs as **root**, which can read it — so the check passed and
+the failure only appeared when the service started. This is the second time in
+this sequence that a root-privileged check masked an unprivileged failure.
+
+`chmod 0644 "$CADDYFILE"` after the `mv`.
+
+Second fix, same phase: `run systemctl reload caddy || run systemctl restart
+caddy` ends at status 1 when **both** fail, and `set -e` killed the installer
+with no message right after `Job for caddy.service failed` — which was the only
+hint the operator got. Now an `if`/`if` that warns, names `journalctl`, and says
+the application is still up on loopback.
+
+---
+
+## D-140 · The site listened but matched nothing: `0.0.0.0` is a Host matcher
+
+**Status:** fixed and pushed. This is the one that made it work.
+
+Port 80 open, `caddy` and `veylixd` both `active`, every request returning `200`
+with `Content-Length: 0`. No error anywhere.
+
+The site address was `http://0.0.0.0:80`. Caddy turns the **host part of a site
+address into a Host-header matcher**, and `caddy adapt` shows it exactly:
+
+```json
+"match": [{"host": ["0.0.0.0"]}]
+```
+
+A browser sends `Host: 140.245.243.28`. That never equals the literal string
+`"0.0.0.0"`, so no route fires and the request falls through to an empty 200.
+Measured: the app answered 838 bytes on `127.0.0.1:8080`; Caddy on `:80` returned
+**0 bytes with none of the configured security headers** — the `header` block had
+never run, because the subroute never matched.
+
+Caddy had said so all along, in the warning that was read as cosmetic:
+
+```
+Site block has an unspecified IP address which only matches requests having that
+Host header; you probably want the 'bind' directive
+```
+
+The `--http` site address is now `http://:PORT` — no host part, so no matcher —
+with `bind <HTTP_BIND>` on the next line for the interface. That is what the
+warning asked for, and treating it as noise cost three deploys.
+
+**And the same mistake in the test.** `t17_render` carried its **own copy** of
+the installer's `sed`, with `http://0.0.0.0:80` hardcoded, so it stayed green for
+as long as the bug shipped. It now runs `install.sh`'s real `install_caddy()`
+through a new `scripts/t17-render.sh` that stubs only root, systemd and the
+`caddy` binary — so the bytes asserted are the bytes installed. This is the
+**second** time a test that restated the decision hid a bug; T17's first draft
+did the same.
+
+---
+
+## The end state, measured on `dnj-vm-3` (Ubuntu 24.04, 3X-UI active)
+
+```
+curl -Ls .../install.sh | sudo bash        ->  RC=0
+install.sh: ports: HTTP 80, app 8080 (127.0.0.1) - no prompt
+install.sh: caddy installed: 2.6.2
+install.sh: caddy reloaded: serving plain HTTP on 0.0.0.0:80
+install.sh: HTTP is active on port 80 (no TLS - see the security note)
+VEYLIX is installed.   Open: http://140.245.243.28/setup
+```
+
+| Check | Result |
+|---|---|
+| `veylixd` / `caddy` | both `active` |
+| Caddy listens | `*:80` |
+| veylixd listens | `127.0.0.1:8080` (loopback only) |
+| `GET /setup` through Caddy | **200, 838 bytes**, `<title>VEYLIX VPN — Secure Management Platform</title>` |
+| Security headers applied | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` |
+| `GET /api/ready` through Caddy | `200 {"schema_version":29,"status":"ready","ui":"embedded:114_files","version":"v1.0.1"}` |
+| Browser, from the public internet | setup form rendered, Super Admin created, redirected to `/dashboard` |
+| 3X-UI | still `active` on `:2083`/`:443` — never touched |
+| `install.selftest.sh` | **164 PASS / 0 FAIL** |
+
+Eleven defects (D-130 → D-140) stood between the documented one-liner and this
+result. Nine of them shared one shape: **a failure that produced no message.**
+The next reader should assume that shape is still present somewhere, not that it
+has been eliminated.
+
+**One caveat stated plainly:** the run above was on a host where port 80 was
+free. `choose_ports` probes before anything is stopped, so a re-install over a
+running Veylix — where the previous Caddy still holds 80 — picks 8080 instead.
+That is correct behaviour (it refuses to take a busy port) but it means the
+printed URL on a re-install carries `:8080`. Changing that would need the
+installer to stop the existing service before probing, which is a data-risk
+decision and not one taken here.
+
+---
+
+## D-141 · `doctor` called a fresh install broken
+
+**Symptom.** On the live host, minutes after a clean install:
+
+```
+ok    veylixd installed
+FAIL  veylixd.prev kept for rollback
+      -> no previous binary yet: the first update will create one
+...
+vpn-platformctl: doctor found 1 problem(s)        (exit 1)
+```
+
+**Cause.** `status.go` passed `fileExists(p.prevBin())` to `check`, whose false
+branch increments `failures`. `veylixd.prev` is created by the first `update`;
+before that it is *correctly* absent. The correction text already said "no
+previous binary yet" — a benign sentence wired to a failure exit code.
+
+**Effect.** Anything gating on `doctor`'s exit status — a monitoring probe, a
+deploy script, the operator reading it — saw a broken install on every brand-new
+host, and had to learn to ignore the one line that is allowed to fail.
+
+**Fix.** Report it through `skipf`, which prints `SKIPPED` on stderr and does not
+count as a failure. The sentence still reaches the operator; only the exit code
+changes. A missing database, a missing unit or an unreachable `/api/ready` still
+fail — `TestDoctorStillFailsOnARealProblem` is the negative control that keeps
+the failure branch alive.
+
+---
+
+## D-142 · The public base URL carried `:80`, which no browser ever sends
+
+**Symptom.** Every sign-in returned `403 Forbidden` on `POST /api/auth/login`.
+The form simply stayed on the page; the network tab was the only evidence.
+
+**Cause — one line.**
+
+```bash
+echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip):$HTTP_PORT"
+```
+
+`$HTTP_PORT` is `80` on a default install, so the recorded value was
+`http://140.245.243.28:80`. The CSRF middleware compares the browser's `Origin`
+against `scheme://Host`. A browser **omits the default port** — it sends
+`Origin: http://140.245.243.28` — so the two strings could never be equal and
+`SameOrigin` refused every state-changing request. The `https` branch never had
+this bug because it writes no port at all.
+
+**Fix.** The port is written only when it is not the default:
+
+```bash
+if [ "$HTTP_PORT" = "80" ]; then
+    echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip)"
+else
+    echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip):$HTTP_PORT"
+fi
+```
+
+**Why the first diagnosis was wrong, and what caught it.** The first reading was
+"the origin string is wrong", the file was edited by hand, the service restarted
+— and the login still answered `403`. Only curling the endpoint and printing the
+**body** showed the real error:
+
+```json
+{"error":{"code":"wrong_portal","message":"this account signs in through the other portal"}}
+```
+
+That `403` was the *portal* refusal, not CSRF. A status code is not a cause —
+read the body.
+
+**Gate.** Four checks in `install.selftest.sh` T17: the unconditional append is
+absent, the port-free form exists, the branch is conditional, and the
+port-bearing form is reachable only from `else` (proved by an `awk` lookback, so a
+future edit cannot hoist it back out). All four were confirmed to **FAIL** when
+the bug was deliberately re-introduced, then restored.
+
+---
+
+## D-143 · The CLI never read the file the installer wrote
+
+**Symptom.** `sudo vey versions` on the live host:
+
+```
+repo:      your-org/veylix
+installed: v1.0.1
+WARNING: could not read the release feed
+```
+
+`update` and `downgrade` were therefore dead on every host, while `vey status`
+cheerfully reported v1.0.1 installed. The two facts contradicted each other on
+the same screen and nothing explained it.
+
+**Cause — two layers of the same mistake.**
+
+1. `repoSlug()` fell back to the literal `"your-org/veylix"`, a placeholder.
+2. `vpn-platformctl` read **only** `os.Getenv`. The daemon is handed
+   `/etc/veylix/veylix.env` by systemd's `EnvironmentFile=`; the CLI is started
+   from a shell or the control menu and inherited nothing. Even after
+   `VEYLIX_REPO` was written into the file, the CLI could not see it.
+
+**Proof it was layer 2.** The same freshly built binary read the feed correctly
+with `VEYLIX_REPO=…` exported by hand and printed `your-org/veylix` without it,
+on a host whose env file contained `VEYLIX_REPO=janith-15/Veylix-1`.
+
+**Fix.**
+
+- `install.sh` records `VEYLIX_REPO=$REPO` in `veylix.env` — it is the only
+  place that knows the value.
+- `repoSlug()`'s fallback is `defaultRepo`, a real `<owner>/<name>` constant,
+  not a placeholder.
+- `main()` calls `loadEnvFile(defaultPaths().envFile())` before dispatch. A
+  variable already present in the environment always wins, so
+  `VEYLIX_REPO=x vey …` and the test suite still override the file; an empty
+  value is left unset so `envOr`'s fallback survives; comments are ignored.
+
+**Verified on the host** with no manual export:
+
+```
+repo:      janith-15/Veylix-1
+installed: v1.0.1
+v1.0.1   2026-11-10   <- installed
+v1.0.0   2026-11-10
+```
+
+**Generalisation.** Any variable the installer writes for the daemon is
+invisible to the CLI by default. `loadEnvFile` is the one place that fixes it,
+and it must stay in `main()` — a command that loaded it later would already have
+resolved its paths.
+
+---
+
+## D-144 · `ports` named an `https://` address on a host with no TLS
+
+**Symptom.** On a `--http` install:
+
+```
+https      443   <- the port customers type
+http        80   <- ACME challenge and redirect
+customers reach: https://140.245.243.28
+```
+
+There was no listener on 443 and no certificate. The "answer" was a URL that
+cannot connect, presented as the place customers go.
+
+**Cause.** The listing hard-coded the scheme and treated 443 as the
+customer-facing port, inferring TLS from a port number instead of reading what
+the install actually serves.
+
+**Fix.** `servingScheme(envFile)` reads `VEYLIX_PUBLIC_BASE_URL`, and the `show`
+subcommand renders what is true: no https row at all (reported as `SKIPPED`
+with the reason), `http` labelled as the port customers type, and
+`customers reach: http://<host>`.
+
+```
+==> [1] current ports
+http       80   <- the port customers type (plain HTTP)
+app       8080   <- loopback only (127.0.0.1)
+
+customers reach: http://140.245.243.28
+vpn-platformctl: SKIPPED: https - no TLS listener on this install (plain HTTP mode)
+```
+
+**Related finding, not a defect.** `vey cert` reports:
+
+```
+cannot establish TLS: x509: cannot validate certificate for 140.245.243.28
+because it doesn't contain any IP SANs
+```
+
+That is correct and expected: Let's Encrypt does not issue certificates for bare
+IP addresses. TLS requires a domain — an open question for the owner, not a bug.
+
+---
+
+## Measured end state after D-141 → D-144
+
+All rows measured on `dnj-vm-3` (Ubuntu 24.04, Oracle free tier), 2026-11-11.
+
+| Command | Before | After |
+|---|---|---|
+| `vey status` | ok | ok |
+| `vey doctor` | **exit 1**, `FAIL veylixd.prev` | **exit 0**, `SKIPPED …` with the reason |
+| `vey versions` | `repo: your-org/veylix`, feed not found | `repo: janith-15/Veylix-1`, v1.0.1 + v1.0.0 listed |
+| `vey ports` | `https://` address on a plaintext host | `http://`, https reported `SKIPPED` |
+| Sign-in (staff portal) | 403 `wrong_portal` on the wrong page | **200 → `/dashboard`** |
+| 15 SPA routes | — | **200, ≤ 6 ms** each |
+| Public API routes | — | **401 (auth) / 200 (public) as designed** |
+| `install.selftest.sh` | 164 PASS | **169 PASS / 0 FAIL** (+5 gates) |
+| Backend `go test ./...` | 17/17 packages | **17/17 packages** |
+| `npm run lint` / `build` | — | **0 errors** / built 4.41s |
+| `npm run audit` / `audit:selftest` | — | **OK** / 8 positive + 6 negative |
+
+**The two browser console errors are not defects.** `Cross-Origin-Opener-Policy
+… ignored` appears only because the host serves plain HTTP and disappears under
+TLS; `401 /api/me` is the unauthenticated probe that redirects to `/login`. Both
+were read off the live host rather than inferred.
+
+**Signing in: the portal matters.** `/login` is the *customer* portal; a Super
+Admin authenticates at `/staff/login`. Signing in at the wrong one answers
+`403 wrong_portal`, which reads like a permissions bug and is not one.
+
+**Caveat that still stands.** Everything above was measured over plain HTTP on
+port 80. The HTTPS path, the Cloudflare/DNS-01 path, `update`, `downgrade` and
+`uninstall` have **not** been executed end to end. The design is in place and the
+release feeds now resolve, but running them is a separate act, and `downgrade` in
+particular needs a database restore (migrations are forward-only).
+
+---
+
+## D-145 · The backup script failed after succeeding, and took the service down
+
+**Symptom.** On the live host, `vey update` refused:
+
+```
+==> [2] backup
+vpn-platformctl: backup failed; the upgrade was not started:
+  bash /etc/veylix/deploy/veylix-backup.sh backup: exit status 1
+veylix-backup: stopping veylixd
+veylix-backup: verify: ok — header valid
+veylix-backup: backup complete: /var/backups/veylix/20261205T002430Z
+```
+
+The script printed **`backup complete`** and still exited 1. Running it by hand
+showed the rest:
+
+```
+line 1: was_running: unbound variable
+EXIT=1
+=== is the service back up? ===
+inactive
+readiness:   unreachable
+```
+
+**Cause.** One line:
+
+```bash
+trap 'if [ "$was_running" -eq 1 ]; then systemctl start "$SERVICE"; fi' EXIT
+```
+
+`was_running` was declared **`local` inside `cmd_backup`**. An EXIT trap runs
+after that function's scope has ended, so `$was_running` was unbound by then;
+under `set -u` the trap itself failed, `systemctl start` never ran, and the
+trap's failure became the script's exit status.
+
+**Two separate harms from one line.**
+
+1. `vey update`, `downgrade` and `rollback` all treat a non-zero backup as fatal,
+   so **every one of them was blocked on every host** by a guard that could never
+   pass. The backup was fine; the report was not.
+2. Worse: the platform was left **down**. The one command an operator runs
+   because something is wrong is the command that stopped the service.
+
+**Fix.** `was_running` and the restart handler moved to module scope, and the
+handler captures and re-exits the status so a late restart cannot rewrite a
+successful backup's result:
+
+```bash
+was_running=0
+
+restore_service() {
+    local rc=$?
+    if [ "$was_running" -eq 1 ]; then
+        if ! systemctl start "$SERVICE"; then
+            say "WARNING: could not restart $SERVICE - run: systemctl start $SERVICE"
+            say "         the data is safe; only the restart failed"
+        fi
+    fi
+    exit "$rc"
+}
+```
+
+`cmd_restore` had the same `local` + trap pair and was fixed with it.
+
+**Verified on the host after the fix:**
+
+```
+veylix-backup: backup complete: /var/backups/veylix/20261205T004053Z
+EXIT=0                 ← was 1
+service: active        ← was inactive
+readiness=200          ← was unreachable
+```
+
+and `vey update` then progressed past its backup step to the download step.
+
+**Gate.** `scripts/t23-backup-exit.sh`, wired into `install.selftest.sh` as T23.
+It stubs `systemctl` and `id`, runs the **real** script in a temp tree, and
+asserts: a successful backup exits 0; the service IS restarted; a restart failure
+does not change the exit code; a backup with no database still exits non-zero
+(the negative control); and the source has no `local was_running` and no
+single-quoted trap. **8 checks.** Confirmed red by restoring the broken trap in a
+copy — 3 checks failed, including the exact `exit=1` the host produced.
+
+---
+
+## D-146 · Every shell script in the tree was CRLF
+
+**Symptom.** Copying the fixed `veylix-backup.sh` to the host and running it:
+
+```
+/etc/veylix/deploy/veylix-backup.sh: line 16: $'\r': command not found
+/etc/veylix/deploy/veylix-backup.sh: line 17: set: pipefail: invalid option name
+```
+
+**Cause.** The working-tree files carried CRLF line endings. Measured:
+
+| File | CRLF lines |
+|---|---|
+| `install.sh` | 1891 |
+| `scripts/install.selftest.sh` | 1472 |
+| `scripts/lib/common.sh` | 563 |
+| `deploy/veylix-backup.sh` | 187 |
+| `deploy/Caddyfile` · `deploy/veylixd.service` | 73 · 58 |
+| `scripts/t17-render.sh` | 82 |
+
+**Why it had not bitten the one-liner.** `raw.githubusercontent.com` serves the
+**committed** bytes, which were LF — verified on the host: 0 CR lines, and
+`bash -n` accepts the served file. So the defect was latent, not active. It
+becomes active the moment a CRLF file reaches a **release bundle**, because
+`deploy/veylix-deploy.tar.gz` is built from the tree as it stands. A CRLF
+`veylix-backup.sh` in that tarball reproduces D-145's outage for a different
+reason, with an error message that names the wrong thing.
+
+**A comment is not a gate.** The previous session recorded this hazard in
+`docs/INSTALL.md` and converted two files by hand; nothing checked it, so it came
+back within one session.
+
+**Fix.** All shell sources converted to LF-only (no BOM), verified `bash -n`
+clean, and **T25** added to `install.selftest.sh`: it scans `install.sh`,
+`scripts/*.sh`, `scripts/lib/*.sh` and `deploy/*.sh` for a CR with
+`grep -qU $'\r'`, names every offending file, and additionally asserts the two
+files that actually execute on the host carry none.
+
+**Proved it can fail.** Giving a copy of the tree a CRLF `install.sh` turned T25
+red with `FAIL T25 shell scripts are LF-only CRLF in: install.sh`. The gate is
+not decorative.
+
+---
+
+## D-147 · Measured end state of the update/downgrade path
+
+All rows read off `dnj-vm-3`, 2026-12-05, after the D-145 fix was applied to the
+host's `/etc/veylix/deploy/veylix-backup.sh`.
+
+| Step | Before D-145 | After D-145 |
+|---|---|---|
+| `vey backup` | exit **1**, service **stopped** | exit **0**, service **active**, `readiness=200` |
+| `vey update` → `[2] backup` | `refusing… backup failed` | `backup complete` |
+| `vey update` → `[3] download` | never reached | reached — fails only on the D-143 placeholder repo |
+| `vey doctor` backup check | `ok` (script present, unrun) | same, but it now means something |
+
+**The remaining blocker for `update` is D-143 alone** — the repo slug. That fix
+is in the tree and unreleased; `v1.0.2` is what makes the whole path work.
+
+**What is still not executed end to end:** a real `update` to a newer release, a
+real `downgrade --restore-backup`, and `uninstall` + reinstall. Each needs the
+release to exist first.
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

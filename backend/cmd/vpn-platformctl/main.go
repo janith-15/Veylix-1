@@ -27,6 +27,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"strings"
 )
 
@@ -75,6 +76,54 @@ func envOr(key, fallback string) string {
 	return fallback
 }
 
+// loadEnvFile reads KEY=value lines from the install's veylix.env into the
+// process environment.
+//
+// The daemon gets this file from systemd's `EnvironmentFile=`, but the CLI is
+// started from a shell (or the control menu) and inherited nothing - so every
+// value the installer recorded there was invisible to it. That is why
+// `sudo vey versions` printed "repo: your-org/veylix" on a host whose
+// veylix.env said VEYLIX_REPO=janith-15/Veylix-1, while the same binary with the
+// variable exported by hand read the release feed correctly.
+//
+// A variable already present in the environment always wins: that keeps
+// `VEYLIX_REPO=x vey versions` and the test suite able to override the file,
+// and it means a deliberate one-off cannot be silently undone by the file.
+//
+// The file holds two secrets (VEYLIX_ENCRYPTION_KEY, VEYLIX_SESSION_KEY). They
+// are loaded the same way the daemon loads them and are never printed; every
+// command that reads them does so only to fingerprint them.
+func loadEnvFile(path string) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return // no file: every envOr falls back, which is the documented default
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		key, val, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key = strings.TrimSpace(key)
+		if key == "" {
+			continue
+		}
+		// A quoted value is unquoted; an empty value is left unset so envOr's
+		// fallback still applies rather than returning "".
+		val = strings.Trim(strings.TrimSpace(val), `"'`)
+		if val == "" {
+			continue
+		}
+		if _, exists := os.LookupEnv(key); exists {
+			continue // the caller's environment wins
+		}
+		_ = os.Setenv(key, val)
+	}
+}
+
 func (p paths) binary() string  { return p.BinDir + "/veylixd" }
 func (p paths) prevBin() string { return p.BinDir + "/veylixd.prev" }
 func (p paths) dbFile() string  { return p.DataDir + "/veylix.db" }
@@ -90,6 +139,7 @@ type opt struct {
 }
 
 func main() {
+	loadEnvFile(defaultPaths().envFile())
 	if err := run(os.Args[1:]); err != nil {
 		var ue usageError
 		if errors.As(err, &ue) {
@@ -142,6 +192,7 @@ var dispatchTable = map[string]func(paths, []string) error{
 	"cert":        cmdCert,
 	"reset-admin": cmdResetAdmin,
 	"uninstall":   cmdUninstall,
+	"list":        cmdList,
 }
 
 // serviceVerbs are the systemd lifecycle verbs; each maps to cmdService with its
@@ -195,7 +246,79 @@ func run(args []string) error {
 	if fn, ok := dispatchTable[cmd]; ok {
 		return fn(p, rest)
 	}
-	return usagef("unknown command %q", cmd)
+
+	// An unknown word is the measured failure that started all of this: the
+	// operator typed `v-ui`, nothing existed, and the conclusion was "there is
+	// no menu". A bare "unknown command" is technically honest and practically
+	// useless, so the error names the closest real verb and points at `list`.
+	return usagef("%s", unknownCommandMessage(cmd))
+}
+
+// unknownCommandMessage builds the correction shown for an unrecognised verb.
+//
+// It offers the closest match from the dispatch table AND the menu, because the
+// two overlaps: `status` is a verb with no menu item, `uninstall` is both. The
+// suggestion is scored conservatively - a wrong guess is worse than none,
+// because the operator will run what it says.
+func unknownCommandMessage(word string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "unknown command %q", word)
+
+	if s := closestVerb(word); s != "" {
+		fmt.Fprintf(&b, "\n\n  did you mean  %s", s)
+	}
+	b.WriteString("\n\n  `vpn-platformctl list` shows every command, grouped the way")
+	b.WriteString("\n  the menu groups them. `vpn-platformctl` with no arguments")
+	b.WriteString("\n  opens the numbered menu.")
+	return b.String()
+}
+
+// closestVerb returns the nearest verb as a runnable command line, or "".
+func closestVerb(word string) string {
+	q := strings.ToLower(strings.TrimSpace(word))
+	if q == "" {
+		return ""
+	}
+	// Every accepted spelling, so an alias suggestion is usable too.
+	var names []string
+	for v := range dispatchTable {
+		names = append(names, v)
+	}
+	names = append(names, "list", "help", "menu", "version")
+	sort.Strings(names)
+
+	// A real verb beats a pseudocommand of similar edit distance.
+	//
+	// "vers" is a prefix of both `versions` (a dispatched verb) and `version`
+	// (a print-and-exit alias). Scoring alone prefers the shorter one, so the
+	// operator was told to run `version` when they wanted the release list. The
+	// dispatch table is the only authority on what a word actually does, so it
+	// breaks the tie: verbs rank above aliases.
+	best, bestScore := "", 0
+	bestIsVerb := false
+	for _, n := range names {
+		score := similarity(q, n)
+		if score == 0 {
+			continue
+		}
+		isVerb := false
+		if _, ok := dispatchTable[n]; ok {
+			isVerb = true
+		}
+		// A verb gets a small bonus: enough to win a close call, not enough to
+		// beat a clearly better match on a non-verb.
+		effective := score
+		if isVerb {
+			effective += 10
+		}
+		if effective > bestScore || (effective == bestScore && isVerb && !bestIsVerb) {
+			best, bestScore, bestIsVerb = n, effective, isVerb
+		}
+	}
+	if bestScore < 60 {
+		return ""
+	}
+	return "vpn-platformctl " + best
 }
 
 func printUsage(w *os.File) { printUsageTo(w) }
@@ -209,7 +332,10 @@ vpn-platformctl - Veylix operations CLI
 Usage:
   vpn-platformctl                       control menu (interactive terminal)
   vpn-platformctl menu                  the same, spelled out
+  vpn-platformctl list [term]           every command, grouped; [term] narrows
   vpn-platformctl <command> [flags]
+
+Aliases for this binary: vey, vui, v-ui, veylix (all the same program).
 
 Service:
   start                   start veylixd and confirm it became active

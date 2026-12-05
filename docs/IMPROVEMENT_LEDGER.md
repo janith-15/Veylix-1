@@ -1470,3 +1470,89 @@ renders the mandated feature set instead of a fraction of it.
 | Regression risk | The response shape changed from `[entry]` to the envelope - both consumers (the audit page and the billing test) were updated in the same change; `preflight-dev.mjs` only asserts the status code, which did not change. SQL adds one LEFT JOIN + one COUNT per read on an indexed small table. The 400 on an unknown kind is new behaviour: the only caller is the page, which sends the fixed chip tokens. |
 | Not done | An `actor_id` UI picker (the API supports it; the search box covers "what did Owner do" by name). The D-082.1 candidate from the research report - audit-side date RANGE pickers instead of the three preset windows - is polish, not a gap. |
 | Status | `FIXED-VERIFIED` (unit + live browser + preflight) |
+
+---
+
+## IL-141 · `doctor` reported a fresh install as broken (exit 1)
+
+| Field | Detail |
+|---|---|
+| Affected | `backend/cmd/vpn-platformctl/status.go`, `main_test.go` |
+| Evidence | On `dnj-vm-3`, minutes after a clean v1.0.1 install: `FAIL  veylixd.prev kept for rollback` / `-> no previous binary yet: the first update will create one` / `doctor found 1 problem(s)`, **exit 1**. The correction text itself states the condition is benign. |
+| Cause | `check("veylixd.prev …", fileExists(p.prevBin()), …)` — the false branch increments `failures`. `.prev` is created by the first `update`; before that it is correctly absent. |
+| Fix | Report via `skipf` (`SKIPPED`, stderr, not counted) when absent; `ok` when present. Genuine faults still fail. |
+| Tests | New `TestDoctorReportsMissingPrevAsSkipped` (asserts `SKIPPED` in stderr and no "problem") and negative control `TestDoctorStillFailsOnARealProblem` (no database → still exit non-zero). Live: `doctor rc=0`, `doctor: all checks passed`. |
+| Regression risk | None: `skipf` is the existing idiom for "cannot apply here", already used for a missing `systemctl`. |
+| Status | `FIXED-VERIFIED` (unit + live host) |
+
+---
+
+## IL-142 · A `--http` install wrote `:80` into the public base URL
+
+| Field | Detail |
+|---|---|
+| Affected | `install.sh` (`render_env`), `scripts/install.selftest.sh` |
+| Evidence | `VEYLIX_PUBLIC_BASE_URL=http://140.245.243.28:80` on the host; browser `Origin` is `http://140.245.243.28` (default port omitted); `SameOrigin` compares the two strings, so every state-changing request was refused. |
+| Cause | `echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip):$HTTP_PORT"` appended the port unconditionally. The `https` branch never had the bug because it writes no port. |
+| Fix | Write the port only when it is not `80`. Default ports are never serialised — the same rule the `https` branch already followed. |
+| Tests | 4 new T17 gates (unconditional append absent / port-free form present / branch conditional / port-bearing form only in `else`, proved by `awk` lookback). Every gate was confirmed to **FAIL** with the bug re-introduced, then restored. Selftest **169 PASS / 0 FAIL** (was 164). |
+| Regression risk | A non-default port (`--http-port 8080`) still writes `:8080`, which is required — that path is exercised by the `else` branch. |
+| Status | `FIXED-VERIFIED` (gates + negative controls + live correction) |
+
+---
+
+## IL-143 · `vpn-platformctl` never read `/etc/veylix/veylix.env`
+
+| Field | Detail |
+|---|---|
+| Affected | `backend/cmd/vpn-platformctl/main.go`, `update.go`, `main_test.go`, `install.sh` |
+| Evidence | `sudo vey versions` → `repo: your-org/veylix` + `the release feed was not found`, on a host whose env file contained a real repo. `veylixd` had the value (systemd `EnvironmentFile=`); the CLI did not. Exporting the variable by hand made the same binary work — proving the file was the gap, not the network. |
+| Cause | (1) `repoSlug()`'s fallback was the placeholder `"your-org/veylix"`. (2) `envOr` read only `os.Getenv`; nothing parsed the env file, so `update`/`downgrade`/`versions` were dead on every host. |
+| Fix | `install.sh` records `VEYLIX_REPO=$REPO`; `repoSlug()` falls back to the real `defaultRepo` constant; `main()` calls `loadEnvFile()` before dispatch, with the caller's environment taking precedence, empty values left unset, and comments ignored. |
+| Tests | `TestLoadEnvFile` (values, quoting, comments, empty, junk lines), `TestLoadEnvFileDoesNotOverrideTheEnvironment`, `TestLoadEnvFileMissingIsNotAnError`, `TestRepoSlugIsNeverAPlaceholder`, plus a T17 gate that `install.sh` records the key. Live with no manual export: `repo: janith-15/Veylix-1` and both releases listed. |
+| Regression risk | The env file holds the two keys; they are loaded exactly as systemd loads them and never printed (every reader only fingerprints them). A variable set in the shell still wins, so the test suite and one-off overrides are unaffected. |
+| Status | `FIXED-VERIFIED` (unit + live host) |
+
+---
+
+## IL-144 · `ports` printed an `https://` address on a host with no TLS
+
+| Field | Detail |
+|---|---|
+| Affected | `backend/cmd/vpn-platformctl/ports.go`, `lifecycle.go` (`servingScheme`), `ports_test.go` |
+| Evidence | `vey ports` on a `--http` install: `https  443  <- the port customers type` and `customers reach: https://140.245.243.28`. Nothing listened on 443 and no certificate existed. |
+| Cause | The `show` subcommand hard-coded the scheme and inferred TLS from the port number. |
+| Fix | `servingScheme` reads `VEYLIX_PUBLIC_BASE_URL`; the listing renders the truth — no https row (reported `SKIPPED` with the reason), plain-HTTP labelling, `customers reach: http://<host>`. |
+| Tests | New `TestServingScheme` (8 cases incl. quoting, explicit ports, missing key, empty and absent file). Live: `http  80  <- the port customers type (plain HTTP)` / `customers reach: http://140.245.243.28` / `SKIPPED: https - no TLS listener`. |
+| Regression risk | A genuinely TLS install still prints `https … <- the port customers type` and an `https://` reach address — covered by the first two `TestServingScheme` cases. |
+| Status | `FIXED-VERIFIED` (unit + live host) |
+
+---
+
+## IL-145 · `veylix-backup.sh` exited 1 after a successful backup, and left the service down
+
+| Field | Detail |
+|---|---|
+| Affected | `deploy/veylix-backup.sh`, `scripts/t23-backup-exit.sh` (new), `scripts/install.selftest.sh` |
+| Evidence | Live host: `vey update` → `backup failed; the upgrade was not started: … exit status 1` while the same run printed `backup complete: /var/backups/veylix/20261205T002430Z`. Running the script directly added `line 1: was_running: unbound variable`, `EXIT=1`, and `systemctl is-active` → **inactive**, `/api/ready` → **unreachable**. |
+| Cause | `trap '…if [ "$was_running" -eq 1 ]…' EXIT` read a variable declared `local` inside `cmd_backup`. The EXIT trap fires after that scope ends, so under `set -u` the trap itself failed: `systemctl start` never ran and the trap's failure became the script's exit status. |
+| Fix | `was_running` and `restore_service()` moved to module scope; the handler captures `$?`, restarts, warns on a restart failure without masking it, and re-exits the original status. `cmd_restore` had the same pair and was fixed with it. |
+| Tests | `scripts/t23-backup-exit.sh` — 8 checks with `systemctl`/`id` stubbed against the real script: exits 0, service restarted, no unbound variable, a restart failure keeps exit 0 and is reported, **a backup with no database still exits non-zero**, no `local was_running`, no single-quoted trap. Negative control: restoring the broken trap made 3 checks fail with the same `exit=1`. |
+| Regression risk | None to the happy path: the handler runs exactly as before when `was_running=1`. The changed behaviour is that a failing restart no longer becomes the backup's result — which is the point. |
+| Status | `FIXED-VERIFIED` (harness + live host) |
+
+---
+
+## IL-146 · Every shell script in the working tree was CRLF
+
+| Field | Detail |
+|---|---|
+| Affected | `install.sh`, `scripts/install.selftest.sh`, `scripts/lib/common.sh`, `scripts/t17-render.sh`, `scripts/t23-backup-exit.sh`, `deploy/veylix-backup.sh` |
+| Evidence | `install.sh` 1891 CRLF lines, `install.selftest.sh` 1472, `common.sh` 563, `veylix-backup.sh` 187, `t17-render.sh` 82. Copying the fixed backup script to the host produced `line 16: $'\r': command not found` and `set: pipefail: invalid option name`. |
+| Cause | Windows-side edits and rewrites re-introduced CRLF after a previous session converted two files by hand. Nothing checked it — a note in `docs/INSTALL.md` is not a gate. |
+| Fix | All shell sources rewritten LF-only without a BOM; `bash -n` clean on all six. **T25** added: scans `install.sh`, `scripts/*.sh`, `scripts/lib/*.sh`, `deploy/*.sh` for a CR, names the offenders, and asserts the two files that execute on the host carry none. |
+| Tests | T25 passes on the fixed tree and was **proved red** by giving a copy of the tree a CRLF `install.sh` → `FAIL T25 shell scripts are LF-only CRLF in: install.sh`. |
+| Regression risk | The one-liner was never affected (`raw.githubusercontent.com` serves the committed LF bytes; verified live: 0 CR, `bash -n` accepts it). The exposure is a release bundle built from a dirty tree, which is now gated. |
+| Not done | `deploy/Caddyfile` (73) and `deploy/veylixd.service` (58) still carry CRLF in the tree. Both consumers tolerate a trailing CR, and changing them is outside this fix — but they belong in the same gate if the bundle ever misbehaves. |
+| Status | `FIXED-VERIFIED` (gate + negative control + live clone) |
+

@@ -961,6 +961,48 @@ expect_grep "T17 the installer can write a plain-http public base URL" \
 expect_grep "T17 the report names the plaintext risk" \
 	"THIS HOST SERVES PLAIN HTTP" "$ROOT/install.sh"
 
+# A DEFAULT port must never be written into the public base URL.
+#
+# The CSRF middleware compares the browser's Origin against "scheme://Host". The
+# browser serialises Origin WITHOUT :80, because 80 is the default for http - so
+# a base URL of http://<ip>:80 can never match it. Measured on a live host: every
+# sign-in posted to /api/auth/login and came back 403 Forbidden while the page
+# merely stayed put, and nothing in the UI said why.
+#
+# Gate shape: the http branch must be conditional on the port and must contain a
+# form without a port. The `else` branch may still append a non-default port -
+# only the UNCONDITIONAL append is the bug.
+if grep -qE 'VEYLIX_PUBLIC_BASE_URL=http://\$\(reachable_ip\):[[:space:]]*\$HTTP_PORT' "$ROOT/install.sh" &&
+	! grep -qE 'if \[ "\$HTTP_PORT" = "80" \]' "$ROOT/install.sh"; then
+	bad "T17 a plain-http base URL appends the port unconditionally (default ports must be omitted)"
+else
+	ok "T17 a plain-http base URL does not append the port unconditionally"
+fi
+
+# The port-bearing form must be reachable ONLY from the else branch, i.e. it must
+# sit between `else` and `fi`. Anchoring on the line above it is what stops a
+# future edit from hoisting it back out of the conditional.
+if awk '/VEYLIX_PUBLIC_BASE_URL=http:\/\/\$\(reachable_ip\):\$HTTP_PORT/ { print prev } { prev = $0 }' \
+	"$ROOT/install.sh" | grep -qE '^[[:space:]]*(else|echo)'; then
+	ok "T17 the port-bearing base URL sits in the else branch"
+else
+	bad "T17 the port-bearing base URL is not inside a conditional"
+fi
+
+expect_grep "T17 the default port 80 is omitted from the public base URL" \
+	'VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip)"' "$ROOT/install.sh"
+
+expect_grep "T17 the http branch is conditional on the port" \
+	'if [ "$HTTP_PORT" = "80" ]' "$ROOT/install.sh"
+
+# vpn-platformctl reads VEYLIX_REPO for versions/update/downgrade. install.sh is
+# the only place that knows the repo, so it must record it. Without this line the
+# binary fell back to a placeholder, and on a live install `vey versions` printed
+# "repo: your-org/veylix" + "the release feed was not found" while update and
+# downgrade were dead.
+expect_grep "T17 the installer records VEYLIX_REPO for update/downgrade" \
+	'VEYLIX_REPO=$REPO' "$ROOT/install.sh"
+
 # (e) No bare `[ ... ] && ...` at statement position. Under `set -e` a false
 #     test there aborts the whole script - D-129 killed the no-flag run this
 #     way, and D-130 found a second one that ended every --dry-run early.
@@ -1308,6 +1350,161 @@ expect_grep "T21 the rendered Caddyfile address is asserted" \
 expect_grep "T21 a mismatched template is refused" \
 	'the release bundle and this installer are not the same version' "$ROOT/install.sh"
 
+# ---------------------------------------------------------------------------
+# T24 - the release channel is real, and the installer records it
+#
+# Measured on a live v1.0.1 host:
+#   vey versions  ->  repo: your-org/veylix
+#                     "the release feed was not found"
+#   vey update    ->  https://github.com/your-org/veylix/releases/download/...
+#
+# So `update` and `downgrade` could not work on ANY host, while `vey status`
+# on the same screen reported a healthy install. Two causes: the binary fell
+# back to a placeholder slug, and the CLI never read the env file the installer
+# writes (fixed by loadEnvFile in vpn-platformctl).
+#
+# The gate asserts BOTH halves:
+#   - install.sh records VEYLIX_REPO, so a fresh install is self-describing
+#   - no placeholder slug appears anywhere in the shipped sources
+# ---------------------------------------------------------------------------
+expect_grep "T24 the installer records VEYLIX_REPO in veylix.env" \
+	'echo "VEYLIX_REPO=$REPO"' "$ROOT/install.sh"
+
+if grep -qE '^DEFAULT_REPO=[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' "$ROOT/install.sh"; then
+	ok "T24 the installer default is a real <owner>/<name> slug"
+else
+	bad "T24 the installer default is a real <owner>/<name> slug" \
+		"$(grep -n '^DEFAULT_REPO=' "$ROOT/install.sh")"
+fi
+
+# A placeholder anywhere in the shipped Go sources or the installer means some
+# path still offers an unusable repository to github.com.
+T24_CTL="$ROOT/backend/cmd/vpn-platformctl"
+T24_PH=$(grep -rn 'your-org/' "$ROOT/install.sh" "$T24_CTL"/*.go 2>/dev/null |
+	grep -v '_test\.go' | grep -v '^.*:[0-9]*:[[:space:]]*//' || true)
+if [ -n "$T24_PH" ]; then
+	bad "T24 no placeholder repository remains in shipped sources" "$T24_PH"
+else
+	ok "T24 no placeholder repository remains in shipped sources"
+fi
+
+# The CLI must have a real fallback as well, for a host installed before this
+# key existed: reading only the env file would leave those hosts broken.
+if grep -q 'return envOr("VEYLIX_REPO", defaultRepo)' "$T24_CTL/update.go"; then
+	ok "T24 repoSlug falls back to the real default, not a placeholder"
+else
+	bad "T24 repoSlug falls back to the real default" \
+		"$(grep -n 'func repoSlug' -A3 "$T24_CTL/update.go")"
+fi
+
+# And the CLI has to LOAD the file at startup, or the recorded value is
+# invisible to every command run from a shell (the measured failure).
+if grep -q 'loadEnvFile(defaultPaths().envFile())' "$T24_CTL/main.go"; then
+	ok "T24 the CLI loads veylix.env at startup"
+else
+	bad "T24 the CLI loads veylix.env at startup" \
+		"a value the installer writes is invisible to the CLI without this"
+fi
+
+# ---------------------------------------------------------------------------
+# T22 - the launcher aliases
+#
+# An owner typed `v-ui`, nothing existed, and the conclusion was "this has no
+# menu at all". The menu was there the whole time under `vey`. Guessing a name is
+# the first thing anyone does, so the plausible guesses must resolve to the same
+# binary.
+#
+# The gate is that the installer creates them AND that they are symlinks to the
+# launcher rather than copies: a copy would drift the moment either changed.
+# ---------------------------------------------------------------------------
+if grep -q 'for alias in vui v-ui veylix; do' "$ROOT/install.sh"; then
+	ok "T22 the installer creates the launcher aliases"
+else
+	bad "T22 the installer does not create vui / v-ui / veylix aliases"
+fi
+expect_grep "T22 the aliases are symlinks to the launcher, not copies" \
+	'ln -sfn "$target" "$BIN_DIR/$alias"' "$ROOT/install.sh"
+# `x-ui` belongs to 3X-UI. Shadowing it would break the other panel on this host.
+if grep -qE '(ln -sfn|install).*[\"/]x-ui\b' "$ROOT/install.sh"; then
+	bad "T22 the installer shadows 3X-UI's own \`x-ui\` command"
+else
+	ok "T22 the installer leaves 3X-UI's \`x-ui\` command alone"
+fi
+
+# ---------------------------------------------------------------------------
+# T23 - the backup script must report success honestly
+#
+# A defect measured on a live host: deploy/veylix-backup.sh printed
+# "backup complete" but exited 1 AND left veylixd stopped, because its EXIT trap
+# read a `local` variable that no longer existed. `vey update` treats a
+# non-zero backup as fatal, so update, downgrade and rollback were blocked on
+# EVERY host by a guard that could never pass.
+#
+# The check lives in its own script because it needs to stub systemctl and run
+# the real backup script twice; scripts/t23-backup-exit.sh asserts the exit
+# codes, the restart, and the source shape.
+# ---------------------------------------------------------------------------
+if [ -x "$ROOT/scripts/t23-backup-exit.sh" ] || [ -f "$ROOT/scripts/t23-backup-exit.sh" ]; then
+	if t23_out=$(bash "$ROOT/scripts/t23-backup-exit.sh" 2>&1); then
+		while IFS= read -r line; do
+			case "$line" in
+			PASS*) ok "${line#PASS  }" ;;
+			esac
+		done <<<"$t23_out"
+	else
+		while IFS= read -r line; do
+			case "$line" in
+			PASS*) ok "${line#PASS  }" ;;
+			FAIL*) bad "${line#FAIL  }" ;;
+			esac
+		done <<<"$t23_out"
+	fi
+else
+	bad "T23 the backup exit-code harness exists" "missing scripts/t23-backup-exit.sh"
+fi
+
+# ---------------------------------------------------------------------------
+# T25 - shell scripts that run on Linux must be LF-only
+#
+# A CRLF shell script cannot run on Linux at all:
+#   bash: ./veylix-backup.sh: /usr/bin/env: bad interpreter: No such file
+# or, when the shebang survives, every line ends with a stray CR:
+#   line 16: $'\r': command not found
+#   set: pipefail: invalid option name
+#
+# Measured here: every deploy/ and scripts/ file in the working tree had CRLF
+# line endings (install.sh 1891, veylix-backup.sh 187). The copies GitHub serves
+# were LF, so the one-liner worked - but any file that carried the local endings
+# into a release bundle would fail on the host with an error that names the
+# wrong thing entirely ("command not found", "invalid option name").
+#
+# CRLF usually arrives from an editor or a Windows-side rewrite, so the gate has
+# to run every time rather than once.
+# ---------------------------------------------------------------------------
+T25_BAD=""
+for f in "$ROOT/install.sh" "$ROOT"/scripts/*.sh "$ROOT"/scripts/lib/*.sh \
+	"$ROOT"/deploy/*.sh; do
+	[ -f "$f" ] || continue
+	if grep -qU $'\r' "$f" 2>/dev/null; then
+		T25_BAD="$T25_BAD ${f#"$ROOT"/}"
+	fi
+done
+if [ -n "$T25_BAD" ]; then
+	bad "T25 shell scripts are LF-only" "CRLF in:$T25_BAD"
+else
+	ok "T25 shell scripts are LF-only"
+fi
+
+# The two files that actually run on the host should never contain a CR.
+for f in "$ROOT/install.sh" "$ROOT/deploy/veylix-backup.sh"; do
+	[ -f "$f" ] || continue
+	if grep -qU $'\r' "$f"; then
+		bad "T25 $(basename "$f") has no CR characters" \
+			"a CR here breaks the interpreter on Linux"
+	else
+		ok "T25 $(basename "$f") has no CR characters"
+	fi
+done
 
 printf '\n'
 if [ "$fail" -eq 0 ]; then

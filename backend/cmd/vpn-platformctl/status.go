@@ -106,8 +106,17 @@ func cmdDoctor(p paths, args []string) error {
 
 	check("veylixd installed", fileExists(p.binary()),
 		fmt.Sprintf("install it at %s, or set VEYLIX_BIN_DIR", p.binary()))
-	check("veylixd.prev kept for rollback", fileExists(p.prevBin()),
-		"no previous binary yet: the first update will create one")
+	// A missing .prev is NOT a fault on a fresh install: it is created by the
+	// first `update`. Reporting it as FAIL made `doctor` exit 1 on every clean
+	// host, so a script that gates on doctor saw a broken install that was
+	// simply new. The correction text already said as much ("no previous binary
+	// yet") - it was attached to the wrong outcome.
+	if fileExists(p.prevBin()) {
+		out("ok    veylixd.prev kept for rollback")
+	} else {
+		skipf("veylixd.prev kept for rollback",
+			"none yet: the first 'vpn-platformctl update' creates it (rollback is unavailable until then)")
+	}
 	check("backup script present", fileExists(backupScript()),
 		fmt.Sprintf("expected %s; it ships in the release bundle as "+
 			"deploy/veylix-backup.sh - set VEYLIX_DEPLOY_DIR (or re-install). "+

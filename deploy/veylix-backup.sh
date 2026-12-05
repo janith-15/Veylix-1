@@ -29,6 +29,37 @@ say() { echo "veylix-backup: $*"; }
 need_root() { [ "$(id -u)" -eq 0 ] || die "must run as root"; }
 need_service() { command -v systemctl >/dev/null || die "systemctl not found"; }
 
+# was_running and the restart trap are GLOBAL on purpose.
+#
+# They were `local` inside cmd_backup, and the trap is what broke this script:
+# an EXIT trap runs after the function's scope has ended, so `$was_running` was
+# unbound by then. Under `set -u` the trap itself failed with
+#   line 1: was_running: unbound variable
+# which meant `systemctl start` never ran - and because the trap's failure
+# becomes the script's exit status, a backup that had fully succeeded reported
+# exit 1 AND left the platform DOWN. Measured on a live host: "backup complete"
+# printed, `vey status` afterwards said inactive / unreachable, and `vey update`
+# then refused with "backup failed; the upgrade was not started". Every update,
+# downgrade and rollback on every host was blocked by it.
+was_running=0
+
+# restore_service runs from an EXIT trap. It must NEVER change the exit status:
+# a backup that succeeded is a success even if the restart is slow, and a backup
+# that failed must report its own error, not the restart's.
+#
+# The status is captured and re-exited so `set -e` cannot turn a late failure
+# into the script's result.
+restore_service() {
+	local rc=$?
+	if [ "$was_running" -eq 1 ]; then
+		if ! systemctl start "$SERVICE"; then
+			say "WARNING: could not restart $SERVICE - run: systemctl start $SERVICE"
+			say "         the data is safe; only the restart failed"
+		fi
+	fi
+	exit "$rc"
+}
+
 # Take the three database files plus the keys into a directory.
 copy_state() {
 	local dest=$1
@@ -87,7 +118,7 @@ cmd_backup() {
 
 	# Stop first: copying a WAL database while it is being written is how a
 	# "successful" backup turns out to be unrestorable.
-	local was_running=0
+	was_running=0
 	if systemctl is-active --quiet "$SERVICE"; then
 		was_running=1
 		say "stopping $SERVICE"
@@ -95,8 +126,8 @@ cmd_backup() {
 	fi
 
 	# Always restart, even if the copy fails — a failed backup must not leave
-	# the platform down.
-	trap 'if [ "$was_running" -eq 1 ]; then systemctl start "$SERVICE"; fi' EXIT
+	# the platform down. The handler is global and preserves the exit status.
+	trap restore_service EXIT
 
 	copy_state "$dir"
 	verify_db "$dir"
@@ -115,13 +146,13 @@ cmd_restore() {
 	# stops a bad backup from destroying the live data.
 	verify_db "$dir"
 
-	local was_running=0
+	was_running=0
 	if systemctl is-active --quiet "$SERVICE"; then
 		was_running=1
 		say "stopping $SERVICE"
 		systemctl stop "$SERVICE"
 	fi
-	trap 'if [ "$was_running" -eq 1 ]; then systemctl start "$SERVICE"; fi' EXIT
+	trap restore_service EXIT
 
 	# Move the current state aside rather than deleting it: if the restore is
 	# wrong, the previous data is still on disk.

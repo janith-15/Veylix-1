@@ -158,7 +158,7 @@ func setEnvKey(path, key, value string) error {
 			lines = append(lines, line)
 		}
 	}
-	// 0600: this file holds the encryption and session keys (Bible §0.6).
+	// 0600: this file holds the encryption and session keys (Bible ┬º0.6).
 	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o600)
 }
 
@@ -245,12 +245,25 @@ func cmdPorts(p paths, args []string) error {
 
 	if sub == "show" {
 		step("current ports")
-		out("https      %s   <- the port customers type", current.HTTPS)
-		out("http       %s   <- ACME challenge and redirect", current.HTTP)
+		// The scheme comes from what the install actually serves, not from the
+		// assumption that 443 means TLS. A --http install has no TLS listener at
+		// all, and it used to print "customers reach: https://<ip>" - a URL that
+		// cannot connect, presented as the answer to "where do customers go".
+		tls := servingScheme(p.envFile()) == "https"
+		if tls {
+			out("https      %s   <- the port customers type", current.HTTPS)
+		} else {
+			skipf("https", "no TLS listener on this install (plain HTTP mode)")
+		}
+		out("http       %s   <- the port customers type (plain HTTP)", current.HTTP)
 		out("app        %s   <- loopback only (127.0.0.1)", current.App)
 		out("")
 		if domain := configuredDomain(p.envFile()); domain != "" {
-			out("customers reach: %s", publicURL(domain, current.HTTPS))
+			if tls {
+				out("customers reach: %s", publicURL(domain, current.HTTPS))
+			} else {
+				out("customers reach: %s", "http://"+domain)
+			}
 		}
 		out("change them with: vpn-platformctl ports set --https-port 8443")
 		return nil

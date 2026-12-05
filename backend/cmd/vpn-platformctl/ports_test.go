@@ -8,7 +8,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// validatePort — the two lessons from install.sh, applied to the CLI
+// validatePort ΓÇö the two lessons from install.sh, applied to the CLI
 // ---------------------------------------------------------------------------
 
 func TestValidatePort(t *testing.T) {
@@ -30,7 +30,7 @@ func TestValidatePort(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// portSet.validate — every problem reported, and duplicates named
+// portSet.validate ΓÇö every problem reported, and duplicates named
 // ---------------------------------------------------------------------------
 
 func TestPortSetValidate(t *testing.T) {
@@ -84,7 +84,7 @@ func readFile(t *testing.T, path string) string {
 }
 
 // ---------------------------------------------------------------------------
-// portSetFromEnv — reads what the installer wrote
+// portSetFromEnv ΓÇö reads what the installer wrote
 // ---------------------------------------------------------------------------
 
 func TestPortSetFromEnv(t *testing.T) {
@@ -119,7 +119,7 @@ func TestPortSetFromEnv(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// setEnvKey — rewrites the target line and leaves everything else alone
+// setEnvKey ΓÇö rewrites the target line and leaves everything else alone
 // ---------------------------------------------------------------------------
 
 func TestSetEnvKey(t *testing.T) {
@@ -170,7 +170,7 @@ func TestSetEnvKey(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// renderPorts — the Caddyfile is rewritten in both of its possible states
+// renderPorts ΓÇö the Caddyfile is rewritten in both of its possible states
 // ---------------------------------------------------------------------------
 
 func TestRenderPortsFromPlaceholders(t *testing.T) {
@@ -224,7 +224,7 @@ func TestRenderPortsFromRenderedFile(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// publicURL — the printed link must be one a customer can actually open
+// publicURL ΓÇö the printed link must be one a customer can actually open
 // ---------------------------------------------------------------------------
 
 func TestPublicURL(t *testing.T) {
@@ -238,4 +238,49 @@ func TestPublicURL(t *testing.T) {
 			t.Errorf("publicURL(%q,%q) = %q, want %q", c.domain, c.port, got, c.want)
 		}
 	}
+}
+
+// ---------------------------------------------------------------------------
+// servingScheme ΓÇö what the install actually serves
+// ---------------------------------------------------------------------------
+
+// The listing used to infer TLS from the port number, so a plain-HTTP install
+// printed "customers reach: https://<ip>" - a URL that cannot connect. Measured
+// on a live host: `vey ports` answered https://140.245.243.28 while the only
+// listener was Caddy in plaintext on :80.
+func TestServingScheme(t *testing.T) {
+	dir := t.TempDir()
+	env := filepath.Join(dir, "veylix.env")
+
+	cases := []struct{ name, content, want string }{
+		{"an https install",
+			"VEYLIX_ADDR=127.0.0.1:8080\nVEYLIX_PUBLIC_BASE_URL=https://vpn.test\n", "https"},
+		{"an https install on an explicit port",
+			"VEYLIX_PUBLIC_BASE_URL=https://vpn.test:8443\n", "https"},
+		{"a plain-http install",
+			"VEYLIX_ADDR=127.0.0.1:8080\nVEYLIX_PUBLIC_BASE_URL=http://1.2.3.4\n", "http"},
+		{"a plain-http install on a non-default port",
+			"VEYLIX_PUBLIC_BASE_URL=http://1.2.3.4:8080\n", "http"},
+		{"a quoted value",
+			"VEYLIX_PUBLIC_BASE_URL=\"http://1.2.3.4\"\n", "http"},
+		// No base URL at all: this host predates the key or was installed with
+		// --skip-caddy. TLS is the safe assumption for anything else, so that is
+		// the fallback - but it must never be reached when the key exists.
+		{"no key at all", "VEYLIX_ADDR=127.0.0.1:8080\n", "https"},
+		{"an empty file", "", "https"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			write(t, env, c.content)
+			if got := servingScheme(env); got != c.want {
+				t.Fatalf("servingScheme = %q, want %q for %q", got, c.want, c.content)
+			}
+		})
+	}
+
+	t.Run("a missing file falls back to https", func(t *testing.T) {
+		if got := servingScheme(filepath.Join(dir, "absent.env")); got != "https" {
+			t.Fatalf("servingScheme = %q, want https", got)
+		}
+	})
 }

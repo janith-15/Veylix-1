@@ -881,6 +881,11 @@ render_config() {
 		echo "VEYLIX_SESSION_KEY=$sess"
 		echo "VEYLIX_SYNC_INTERVAL=5m"
 		echo "VEYLIX_SYNC_TIMEOUT=60s"
+		# The repository whose releases this install follows. vpn-platformctl
+		# reads it for `versions`, `update` and `downgrade`; without it every one
+		# of those fell back to the shipped placeholder and refused to work.
+		# install.sh is the only place that knows $REPO, so it records it here.
+		echo "VEYLIX_REPO=$REPO"
 		if [ "$HTTP_MODE" -eq 1 ] && [ "$SKIP_CADDY" -eq 0 ]; then
 			# Plain HTTP in front. A Secure cookie is never sent back over
 			# http://, so the login would return 200 and every call after it
@@ -899,7 +904,19 @@ render_config() {
 		elif [ "$HTTP_MODE" -eq 1 ] && [ "$SKIP_CADDY" -eq 0 ]; then
 			# Plain HTTP by IP. The backend uses this for cookie/CSRF origin
 			# checks, so it must match what the browser actually shows.
-			echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip):$HTTP_PORT"
+			#
+			# A DEFAULT port is never written. The browser serialises its Origin
+			# header without `:80`, because 80 is the default for http - so
+			# `http://1.2.3.4:80` in this file can never equal
+			# `http://1.2.3.4` from the browser, and the CSRF check refused every
+			# login with 403. Measured on a live host: the sign-in form posted to
+			# /api/auth/login and got 403 Forbidden, with the page staying put.
+			# The same rule already held for the https branch, which omits :443.
+			if [ "$HTTP_PORT" = "80" ]; then
+				echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip)"
+			else
+				echo "VEYLIX_PUBLIC_BASE_URL=http://$(reachable_ip):$HTTP_PORT"
+			fi
 		fi
 	} >"$env"
 
@@ -1004,6 +1021,21 @@ LAUNCHER
 	run install -o root -g root -m 0755 "$tmp" "$target"
 	rm -f "$tmp"
 	say "installed $target (run \`sudo vey\` for the control menu)"
+
+	# Short aliases, as symlinks to `vey` - one writer, no copies to drift.
+	#
+	# The measured failure: an operator typed `v-ui`, nothing existed, and the
+	# conclusion was "this thing has no menu". Guessing a name for the tool is
+	# the first thing anyone does, so the plausible guesses must resolve:
+	#   vey     the documented name
+	#   vui     the shortest unambiguous spelling
+	#   v-ui    the hyphenated form, which is what was actually typed
+	#   veylix  the product name, which is what a new operator reaches for first
+	# `x-ui` is deliberately NOT shadowed: it belongs to 3X-UI on this host.
+	for alias in vui v-ui veylix; do
+		run ln -sfn "$target" "$BIN_DIR/$alias"
+	done
+	say "aliases: $BIN_DIR/{vui,v-ui,veylix} -> vey"
 }
 
 # ---------------------------------------------------------------------------

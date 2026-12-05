@@ -2,6 +2,300 @@
 
 **Status:** authoritative · **Established:** 2026-11-08 · **Baseline:** `1b09553`
 
+## DEV-052 - `vey`: the short launcher, found by reading 3X-UI (D-126)
+
+**How it was found.** Reading 3X-UI's `install.sh` and `x-ui.sh` next to ours.
+The gap is not a feature, it is a **command name**: 3X-UI installs `/usr/bin/x-ui`
+and its banner teaches `x-ui start / log / update`. Veylix installed only
+`/usr/local/bin/vpn-platformctl` and its banner taught the 16-character form.
+
+**Worse: the menu the installer offered did not exist.** `control_menu` ran
+`vpn-platformctl menu`, but `menu` was never a dispatched verb. That offer was
+dead on arrival.
+
+**Fixed.**
+
+- `install.sh` writes **`/usr/local/bin/vey`** — a script, written here rather
+  than downloaded, so it cannot be absent from a release bundle. It `exec`s
+  `vpn-platformctl "$@"`, so every command works through the short name, and it
+  neither sources nor evals anything (it runs as root from a fixed path).
+  It reports a missing binary in one line instead of bash's `No such file`.
+- `menu` is now a real verb, registered in `init()` because putting it in the
+  `dispatchTable` literal is an **initialization cycle**
+  (`dispatchTable → cmdMenu → showMenu → menu → runFromMenu → run →
+  dispatchTable`). First build attempt failed exactly there.
+- The closing banner teaches `sudo vey` as step 3; the long name is the
+  alternative, not the instruction.
+
+**Correcting my own earlier claim.** D-124 called 3X-UI's `-t 0` guard a bug.
+Re-reading their source: it guards only the **install** flow. Their **menu** is a
+separate script with no such guard, because by then stdin is a terminal. The
+conclusion still holds for `bash <(curl …)`, but the attribution was too strong.
+
+| Gate | Result |
+|---|---|
+| `gofmt` / `go build` / `go vet` | clean / PASS |
+| `go test ./...` | **17/17 packages, 0 FAIL** |
+| `install.selftest.sh` | **109 PASS / 0 FAIL** (T14 = 11 new) |
+| Launcher extracted + `bash -n` | valid shell |
+| Launcher run with no binary | exits 1 with a one-line explanation |
+| Negative control: remove launcher, `vey`→`vpn-platformctl` | 4 named FAILs; revert green |
+
+**Verified against the real release.** `janith-15/Veylix-1` v1.0.0 publishes
+`veylixd-linux-{amd64,arm64}`, `vpn-platformctl-linux-{amd64,arm64}`,
+`veylix-deploy.tar.gz` and `SHA256SUMS` — everything `install.sh` asks for, so the
+one-liner has all its assets.
+
+**Not verified.** Still no Linux install.
+
+### Status
+
+`IMPLEMENTED`, gate-green on Windows. `UNVERIFIED` on a real host.
+
+
+## DEV-051 - Cloudflare DNS-01, and the public URL on the Super Admin page (D-125)
+
+**Why.** D-123 let Veylix sit beside 3X-UI on custom ports but left the
+certificate unsolved: with Xray on 80/443, HTTP-01 and TLS-ALPN-01 are **both**
+unavailable. DNS-01 is the only challenge needing no inbound port.
+
+**The constraint that shaped it.** Caddy's official packages build only the
+standard modules, so `dns.providers.cloudflare` is **absent from a stock Caddy**.
+`domain-set --dns-provider cloudflare --cf-token …` therefore asks the binary
+(`caddy list-modules`) before writing anything, and **refuses with both install
+routes** when the plugin is missing. It never writes a Caddyfile that will not
+load.
+
+**Added.**
+
+- `dns.go`: a provider table, token shape validation, the plugin probe, the
+  refused-with-instructions error, and a marked `# BEGIN/END veylix-dns` block
+  that is replaced rather than appended (two `tls` blocks is a parse error; a
+  stale token looks configured but is not).
+- The token goes to `/etc/veylix/caddy-dns-cloudflare.token` at **0600**, never
+  into `veylix.env` — that file is in the daemon's environment and readable via
+  `systemctl show`.
+- `GET /api/super/settings/public-url` — the origin the page is actually served
+  at, derived from the request (`schemeHost`, the origin the CSRF guard already
+  trusts) so it cannot drift from the Caddyfile after a `domain-set`.
+  Super-Admin-only; reports `http` on plain loopback rather than a flattering
+  `https`.
+- Super Admin → Settings → **"This deployment"** card: the URL and the sign-in
+  link, each copyable, with a note on how to change it.
+
+**A defect found by my own test.** `validateCloudflareToken` trimmed *before*
+validating, so a token with a trailing space was **accepted** — the exact paste
+error the check existed for. Now refused explicitly.
+
+| Gate | Result |
+|---|---|
+| `gofmt` / `go build` / `go vet` | clean / PASS |
+| `go test ./...` | **17/17 packages, 0 FAIL** (8 DNS + 4 public-URL tests new) |
+| `npm run lint` | 0 errors, 5 pre-existing warnings |
+| `npm run build` / `audit` / `audit:selftest` | PASS / OK / 8+6 OK |
+| `npm run docs:verify` | OK after correcting 143→**144** routes, 705→**709** tests |
+
+**Not verified.** No real certificate issued through Cloudflare, no real token
+used, and the plugin path has never run on a host that has the module. The gate,
+token handling and renderer are unit-tested; the ACME round trip is not.
+
+**Not built, deliberately.** Veylix does not install or replace the Caddy plugin
+binary. Replacing `/usr/bin/caddy` is privileged and destructive on a
+package-managed file, and doing it from a menu item would contradict D-119. The
+command prints both routes instead.
+
+### Status
+
+`IMPLEMENTED`, gate-green on Windows. `UNVERIFIED` against a real Cloudflare zone.
+
+
+## DEV-050 - ports are chosen during `bash <(curl ...)`, and the prompt bug is fixed (D-124)
+
+**The bug that mattered more than the feature.** Every prompt in `install.sh`
+was guarded by `[ -t 0 ]`. Under `bash <(curl -Ls .../install.sh)` — the
+documented one-liner — stdin is the pipe carrying the *script*, so `-t 0` is
+**false at an interactive terminal**. The Super Admin prompt and the control-menu
+offer were therefore unreachable, and any `read` that did run consumed the next
+line of `install.sh` as its answer. 3X-UI's installer uses `-t 0`; copying it
+introduced this.
+
+**Fixed.** `has_tty` / `read_tty` / `read_tty_secret` in `scripts/lib/common.sh`
+all use **`/dev/tty`**, which is the operator's terminal whatever stdin is.
+`VEYLIX_NONINTERACTIVE=1` forces "no" — needed because a controlling terminal is
+inherited by child processes, so an automated test still finds one. That gap was
+found by running the selftest and watching it block at a live prompt.
+
+**Added.**
+
+- `choose_ports` in `install.sh`, called from `main` before anything is written:
+  Enter = standard 443/80; `2` = the 3X-UI pairing 8443/8080 (with the
+  certificate caveat printed beside the choice); `3` = type each port. Skipped
+  when a port flag was passed, under `--dry-run`, or with no terminal — and it
+  says which of those happened.
+- `ask_one_port` re-asks up to three times on a bad value, then takes the default.
+- `vpn-platformctl ports` (show) and `ports set` (change) — menu item 16.
+  Validates the trio including duplicates, backs up the Caddyfile, runs
+  `caddy validate` **before** reloading, rewrites `VEYLIX_ADDR`, restarts, then
+  probes `/api/ready` on the new port. It also records `VEYLIX_HTTPS_PORT` and
+  `VEYLIX_HTTP_PORT` so `ports` can never report a config the Caddyfile disagrees
+  with.
+- Menu grew to 20 commands + Exit in both the Go and shell copies.
+
+**Three defects found in my own work, all by executing it.**
+
+1. `say "... app $(APP_PORT)"` — a missing `$`, so the dry run printed
+   `APP_PORT: command not found`. Caught by the existing T8 guard.
+2. `printf '...\\n'` in a format string emitted a literal `\n`.
+3. My T13 patterns used regex escapes against `grep -F` (literal match) and a
+   literal tab against a space-indented line — the tests were wrong, not the code.
+
+**Evidence.**
+
+| Gate | Result |
+|---|---|
+| `gofmt -l .` / `go build` / `go vet` (native + `GOOS=linux`) | clean / PASS |
+| `go test ./... -count=1` | **17/17 packages, 0 FAIL** |
+| 8 new `ports` tests | PASS |
+| `install.selftest.sh` | **98 PASS / 0 FAIL** (T11 now 20 items, T13 = 11 new) |
+| Negative control: plain `read -r` restored | T13 FAILs by name ("would hang under bash <(curl ...)"); revert green |
+| Negative control: `has_tty` ignores the flag | prompts would resume; revert suppresses |
+| linux/amd64 + arm64, both binaries | 4/4 PASS |
+| `npm run lint` / `audit` / `docs:verify` | 0 errors / OK / OK |
+
+**Not verified.** No Linux install. The picker is proven only for its
+no-terminal paths; nobody has pressed `2` on a server console. Certificate
+issuance on a non-standard HTTPS port is still untested (D-123).
+
+### Status
+
+`IMPLEMENTED`, gate-green on Windows. `UNVERIFIED` on a real Linux host.
+
+
+## DEV-049 - Veylix and 3X-UI can share one VPS: configurable ports (D-123)
+
+**The blocker this removes.** The realistic install target already runs 3X-UI,
+and Xray's inbound holds `80` and `443`. `install.sh` checked exactly those two
+and `die`d with *"stop the service holding it"* - i.e. **take the operator's
+production VPN offline to install a VPN platform**. Veylix could not be installed
+on the box it was built for.
+
+**What changed.**
+
+- `install.sh` takes `--http-port`, `--https-port`, `--app-port` (both
+  `--flag value` and `--flag=value`), defaulting to `80` / `443` / `8080`, so an
+  ordinary install is byte-identical to before.
+- `validate_port()` in `scripts/lib/common.sh`: `1..65535` only. `0` means "any
+  free port" to the kernel; `08` is a shell octal trap. Both refused.
+- `validate_ports_for_install()` runs **before anything is written**, and refuses
+  a duplicate pair by name.
+- All eight hardcoded `:8080` sites in `install.sh` now use `$APP_PORT`.
+- `deploy/Caddyfile` gained a global `{ http_port … https_port … }` block, an
+  `https://vpn.example.com:__HTTPS_PORT__` site address and
+  `reverse_proxy 127.0.0.1:__APP_PORT__`.
+- `appPort()` in the CLI reads `VEYLIX_ADDR` back from `veylix.env`, so the
+  default `--base` follows the installed port instead of assuming `8080`.
+- `public_url()` prints `https://host` on 443 and `https://host:8443` otherwise.
+
+**Two defects found in my own work, both by running the checks rather than
+reading the code.**
+
+1. Editing `validate_port` into `common.sh` clobbered the `validate_domain()`
+   function header. Under `set -u` that surfaced as
+   `$1: unbound variable` — every script sourcing `common.sh` would have broken.
+   Caught the moment the port test was executed.
+2. My placeholder-leftover check did `rm` **before** `grep`, so it would have
+   reported "no leftovers" on the one input it existed to catch. Reordered to
+   capture first, then delete.
+
+**Evidence.**
+
+| Gate | Result |
+|---|---|
+| `gofmt -l .` | clean |
+| `go build ./...` / `go vet ./...` | PASS |
+| `TestAppPort` ×14 subtests + 3 `defaultBaseURL` tests | PASS |
+| `install.selftest.sh` | **86 PASS / 0 FAIL** (T12: 18 new checks) |
+| Negative control: `https://` scheme removed | 2 named T12 checks FAIL; revert PASS |
+| Negative control: 3X-UI remedy removed | its named T12 check FAILs; revert PASS |
+| Caddyfile render, custom `8080/8443/9090` | no leftover placeholder, correct block |
+| Caddyfile render, default `80/443/8080` | correct |
+| Line endings / mojibake on 7 touched files | consistent, 0 × `U+FFFD` |
+
+**Not verified, and it matters.** *Custom HTTPS port + a real certificate* has
+not been tested against a live CA. With `--http-port 8080 --https-port 8443` and
+3X-UI holding 80/443, **both** pre-authorized ACME challenges (HTTP-01 on 80,
+TLS-ALPN-01 on 443) are unavailable, so issuance will usually fail — which the
+installer reports honestly as exit 2, never as success. `docs/INSTALL.md` §B.8
+says this in those words. DNS-01 is the real answer and is not built.
+
+**Also unverified:** no install has been run on Linux at all; the interactive
+menu has never been driven by hand on a server console.
+
+### Status
+
+`IMPLEMENTED` and gate-green on Windows. `UNVERIFIED ON LINUX` end to end.
+
+
+## DEV-048 - `vpn-platformctl` with no arguments is now the control menu (D-122)
+
+**What the owner asked for.** The 3X-UI experience: run the installer, and the
+control menu is right there - then one short command brings it back. Veylix
+printed a wall of usage text, had no start/stop/restart, no logs, no certificate
+check, and no way back in after a lost Super Admin password.
+
+**What shipped.** A 19-item control menu on `vpn-platformctl` with no
+arguments, printed by the installer when it finishes, plus the commands behind
+every item:
+
+- `start` `stop` `restart` `enable` `disable` - each reads the systemd state
+  back and FAILS LOUDLY if it did not change; `restart` also requires
+  `/api/ready`. `systemctl` returns 0 on queueing, and a command that reports
+  success it did not achieve is the defect this product keeps fixing.
+- `logs [-f] [-n N]` - journald, because the unit sets `StandardOutput=journal`.
+  It says so rather than inventing a log path.
+- `cert` - TLS-dials the domain and reports the certificate ACTUALLY SERVED.
+  A Caddyfile that configures HTTPS is not proof one was issued.
+- `reset-admin` - the recovery path, reusing `auth.HashPassword` and
+  `auth.ValidatePasswordPolicy` and revoking every session exactly as
+  `ResetStaffPassword` does.
+- `downgrade <ver> --restore-backup <dir>` - a front door to
+  `update --allow-downgrade`; the forward-only guard stays in one tested place.
+
+**The design choice that matters.** The menu is DATA (`controlMenu`), and
+`run()` dispatches from a `dispatchTable` map. That is the only reason a test can
+ask "does every menu item point at a real command?" - and it does:
+`TestEveryMenuVerbIsDispatched`. Negative control: pointing item 16 at a verb
+that does not exist fails the test naming `16 (Certificate)`; reverting passes.
+Every item delegates to `run()`, so the menu has no logic to drift.
+
+**No terminal, no menu.** Under a pipe the usage text prints instead. A menu
+that blocks forever under `| grep` is worse than no menu. The installer uses the
+same `[ -t 0 ]` guard: it always PRINTS the menu, and only PROMPTS at a terminal.
+
+**Bug found while building it.** `store.Open` does not create the schema -
+`veylixd` calls `Migrate` separately. `reset-admin` did not, so it died with
+`no such table: users` on any database the running service had not opened,
+which is precisely the state after a restore. Fixed in the command.
+
+**A test of mine was wrong again.** I wrote tests for "two Super Admins, no
+--email", and the insert failed: migration 0028 enforces exactly one Super
+Admin by design. The tests were asserting an impossible state; they were replaced
+with the guarantees the schema actually makes (case-insensitive email match, and
+a wrong email refusing without touching the real account).
+
+**Evidence.** 10 new Go tests pass. `go test ./...` 17/17. gofmt/build/vet
+clean. Builds linux/amd64 and linux/arm64. `install.selftest.sh` T11 - 68 PASS /
+0 FAIL.
+
+**A false alarm, recorded because it nearly cost a real change.** I counted
+710 `internal/` test functions with PowerShell while the gate said 705, so I
+started to "fix" README. Node counts 705: PowerShell mis-decodes these UTF-8
+files. **The gate was right and I was wrong** - the same lesson as D-118 about
+reading bytes rather than trusting a text pipeline.
+
+**Not verified.** No real install on Linux; the interactive loop has not been
+driven by hand on a server console.
+
 ## DEV-041 · D12 CLOSED — real-panel provisioning proven; suspend had no confirmation (D-114)
 ## DEV-043 · D-116 — the order list can now be sorted, filtered and searched
 ## DEV-046 · CI green end to end — the race detector ran for the first time
