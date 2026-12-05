@@ -420,9 +420,71 @@ func addCommonFlags(fs *flag.FlagSet) *opt {
 }
 
 // parseArgs parses once and returns the positional arguments.
+//
+// Go's flag package STOPS at the first non-flag argument and leaves the rest as
+// positionals. That breaks the documented form of every command that takes a
+// positional AND a flag after it:
+//
+//	vey downgrade v1.0.1 --restore-backup /var/backups/veylix/...
+//
+// was parsed as FOUR positionals ("v1.0.1", "--restore-backup", "/var/...", ...)
+// and refused with "downgrade takes exactly one version, got 4" - for the exact
+// command its own usage text prints. Measured on a live host.
+//
+// GNU-style interleaving is what operators expect from a CLI of this shape, so
+// the arguments are reordered: every flag (and the value it consumes, when the
+// flag is not boolean) moves to the front, positionals keep their order. A `--`
+// terminator still works: everything after it is positional and is not examined.
 func parseArgs(fs *flag.FlagSet, args []string) ([]string, error) {
-	if err := fs.Parse(args); err != nil {
+	flags, positionals := splitFlags(args, fs)
+	if err := fs.Parse(flags); err != nil {
 		return nil, usagef("%v", err)
 	}
-	return fs.Args(), nil
+	return append(fs.Args(), positionals...), nil
+}
+
+// splitFlags separates flag tokens from positional tokens without interpreting
+// them, so flag.Parse still does the real parsing and error reporting.
+// A token is treated as taking a value when it is a known flag that is not a
+// bool, or when it is written as `--flag=value` (self-contained). An unknown
+// flag is passed through alone so flag.Parse reports it rather than this
+// function silently swallowing the next argument.
+func splitFlags(args []string, fs *flag.FlagSet) (flags, positionals []string) {
+	bools := map[string]bool{}
+	known := map[string]bool{}
+	fs.VisitAll(func(f *flag.Flag) {
+		known[f.Name] = true
+		if bv, ok := f.Value.(interface{ IsBoolFlag() bool }); ok && bv.IsBoolFlag() {
+			bools[f.Name] = true
+		}
+	})
+
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		switch {
+		case a == "--":
+			// Everything after `--` is positional, verbatim.
+			positionals = append(positionals, args[i+1:]...)
+			return flags, positionals
+
+		case strings.HasPrefix(a, "-") && a != "-":
+			name := strings.TrimLeft(a, "-")
+			if eq := strings.IndexByte(name, '='); eq >= 0 {
+				// --flag=value carries its own value.
+				flags = append(flags, a)
+				continue
+			}
+			flags = append(flags, a)
+			// A non-bool flag consumes the next token, whatever it looks like:
+			// `--restore-backup -weird-dir` is a directory, not a flag.
+			if known[name] && !bools[name] && i+1 < len(args) {
+				i++
+				flags = append(flags, args[i])
+			}
+
+		default:
+			positionals = append(positionals, a)
+		}
+	}
+	return flags, positionals
 }

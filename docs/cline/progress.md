@@ -4446,4 +4446,39 @@ A real `update` to a **newer** release, a real `downgrade --restore-backup`, and
 `uninstall` + reinstall. Each needs `v1.0.2` to exist first — which is the next
 step, not a caveat to hide.
 
+### v1.0.2 shipped, and what running it found
+
+Pushed `01e44f3`, tagged **v1.0.2**, release artifacts published. Then ran it on
+`dnj-vm-3` for real:
+
+| Verb | Result |
+|---|---|
+| bundle contents | `veylix-backup.sh`: 0 CR, global `was_running`, `restore_service()`, **no** `local was_running`, `bash -n` OK |
+| `vey versions` on **v1.0.1** | still `your-org/veylix` — v1.0.1 has no `loadEnvFile`, exactly as D-143 describes |
+| `vey versions` on **v1.0.2** | `repo: janith-15/Veylix-1`, real feed, `v1.0.2 (latest)` |
+| `vey update` | **v1.0.1 → v1.0.2 complete**: backup ok, download ok, checksum ok, swap, restart, readiness ok |
+| `vey backup` | `EXIT=0`, service `active`, `readiness=200` |
+| `sudo vey` menu | box frame, health line `service running · app ready · http (no TLS) · v1.0.2`, `*` on the four dangerous items |
+| `vey list` | grouped, works |
+| `vui` / `v-ui` / `veylix` | resolve; `x-ui` untouched |
+| `vey uninstall --dry-run` | correct, data preserved |
+| `vey downgrade v1.0.1 --restore-backup <dir>` | **refused**: "takes exactly one version, got 4" |
+
+### BUG 11 — downgrade rejected its own documented command
+
+Go's `flag` stops at the first non-flag argument, so `parseArgs` handed
+`v1.0.1 --restore-backup /dir` through as four positionals. `restore` and
+`domain-set` had the same shape. Fixed by splitting flags from positionals before
+parsing. Five sub-cases in `TestParseArgsAcceptsFlagsAfterPositional`; reverting
+the one-line change turned four of them red. Re-verified live:
+`downgrade v1.0.1 --restore-backup <dir> --dry-run` now prints the full plan.
+
+### A gate that was passing for the wrong reason
+
+`TestTruncateVisibleKeepsTheFrameIntact` asserted the ellipsis by comparing against
+the bytes **in the test file** — which had been corrupted to `ΓÇª` by a Windows
+round-trip. Code and test agreed on the wrong value. The test now checks for
+U+2026 explicitly and rejects the mojibake, and the same corruption in `menu.go`
+(`Γöé ┬╖ ΓöÇ Γöî ΓöÉ Γöö Γöÿ ΓÇª`) was repaired.
+
 

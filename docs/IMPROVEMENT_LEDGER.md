@@ -1556,3 +1556,17 @@ renders the mandated feature set instead of a fraction of it.
 | Not done | `deploy/Caddyfile` (73) and `deploy/veylixd.service` (58) still carry CRLF in the tree. Both consumers tolerate a trailing CR, and changing them is outside this fix — but they belong in the same gate if the bundle ever misbehaves. |
 | Status | `FIXED-VERIFIED` (gate + negative control + live clone) |
 
+---
+
+## IL-147 · `vey downgrade v1.0.1 --restore-backup <dir>` refused its own documented form
+
+| Field | Detail |
+|---|---|
+| Affected | `backend/cmd/vpn-platformctl/main.go` (`parseArgs`), `menu_test.go` |
+| Evidence | Live host: `vpn-platformctl: downgrade takes exactly one version, got 4` for the command `downgrade` itself prints as the example. `restore` and `domain-set` had the same shape. |
+| Cause | `fs.Parse(args)` is called directly; Go's `flag` stops at the first non-flag argument, so `v1.0.1` became positional and `--restore-backup <dir>` were counted as two more positionals. |
+| Fix | `parseArgs` splits flags from positionals first (`splitFlags`): known non-bool flags carry their value, `--flag=value` stays whole, `--` terminates, positionals keep order. `flag.Parse` still reports unknown flags. |
+| Tests | `TestParseArgsAcceptsFlagsAfterPositional` — 5 sub-cases; `TestParseArgsKeepsTheDoubleDashTerminator`. Reverting to `fs.Parse(args)` made 4 of 5 fail. |
+| Regression risk | Interleaving is strictly more permissive; no previously-accepted argument list changes meaning. A value that starts with `-` is consumed as a value only for a *known* non-bool flag. |
+| Status | `FIXED-VERIFIED` (gate + negative control + live dry-run) |
+

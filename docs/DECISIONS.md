@@ -6180,6 +6180,51 @@ is in the tree and unreleased; `v1.0.2` is what makes the whole path work.
 real `downgrade --restore-backup`, and `uninstall` + reinstall. Each needs the
 release to exist first.
 
+---
+
+## D-148 · `vey downgrade` refused the exact command it prints
+
+**Symptom.** On the live host, after v1.0.2 installed:
+
+```
+$ sudo vey downgrade v1.0.1 --restore-backup /var/backups/veylix/20261205T011908Z/
+vpn-platformctl: downgrade takes exactly one version, got 4
+
+run 'vpn-platformctl help' for usage
+```
+
+That is the form `downgrade needs a version, for example:` prints in its own
+usage text. `restore` and `domain-set` were affected the same way.
+
+**Cause.** `parseArgs` called `fs.Parse(args)` directly, and Go's `flag` package
+**stops at the first non-flag argument**. `v1.0.1` therefore became positional
+and `--restore-backup <dir>` were appended to the positionals untouched — so
+`len(rest)` was 4.
+
+**Fix.** `parseArgs` now splits the argument list before parsing: known
+non-boolean flags carry their value across, `--flag=value` stays whole,
+`--` still terminates, and positionals keep their order. `flag.Parse` still does
+the real parsing and error reporting, so an unknown flag is still reported by
+flag itself rather than swallowed.
+
+**Verified on the host** with the fixed binary:
+
+```
+==> [2] downgrade   target v1.0.1 is older than the running v1.0.2
+                    the database will be restored from /var/backups/veylix/... 
+==> [4] download    https://github.com/janith-15/Veylix-1/releases/download/v1.0.1/...
+rc=0
+```
+
+**Gate.** `TestParseArgsAcceptsFlagsAfterPositional` (5 cases: flag after
+positional, two flags, positional last, `--flag=value`, a value that looks like a
+flag) plus `TestParseArgsKeepsTheDoubleDashTerminator`. Restoring the one-line
+`fs.Parse(args)` turned **4 of the 5** red. The test also asserts the
+truncation marker is U+2026 and not a mojibake sequence — the previous ellipsis
+was stored as `ΓÇª` and passed only because the test compared against the same
+corrupted bytes.
+
+
 
 
 

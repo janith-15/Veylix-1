@@ -339,9 +339,72 @@ func TestTruncateVisibleKeepsTheFrameIntact(t *testing.T) {
 	if got := truncateVisible("abc", 10); got != "abc" {
 		t.Errorf("truncateVisible shortened a string that already fit: %q", got)
 	}
-	// A cut is marked.
-	if got := truncateVisible("abcdefghij", 5); !strings.Contains(got, "…") {
-		t.Errorf("a truncated string is not marked: %q", got)
+	// A truncated string is marked, and the marker is the visible ellipsis, not
+	// a mojibake sequence that merely looks like one in a terminal.
+	cut := truncateVisible("abcdefghij", 5)
+	if !strings.Contains(cut, "…") {
+		t.Errorf("a truncated string is not marked: %q", cut)
+	}
+	if strings.Contains(cut, "\u00c3\u00a2") || strings.Contains(cut, "\u0393") {
+		t.Errorf("the truncation marker is mojibake, not U+2026: %q", cut)
+	}
+}
+
+// TestParseArgsAcceptsFlagsAfterPositional is the regression test for a defect
+// measured on a live host: `vey downgrade v1.0.1 --restore-backup <dir>` - the
+// exact command the command's own usage text prints - was refused with
+// "downgrade takes exactly one version, got 4".
+//
+// Cause: Go's flag package stops at the first non-flag argument, so the version
+// became positional and the flag plus its value were counted as two more. Every
+// command with a positional followed by a flag was affected (downgrade,
+// restore, domain-set), which is most of the documented surface.
+func TestParseArgsAcceptsFlagsAfterPositional(t *testing.T) {
+	cases := []struct {
+		name string
+		args []string
+	}{
+		{name: "flag after positional", args: []string{"v1.0.1", "--restore-backup", "/backups/x"}},
+		{name: "two flags after positional", args: []string{"v1.0.1", "--restore-backup", "/backups/x", "--dry-run"}},
+		{name: "positional last", args: []string{"--restore-backup", "/backups/x", "v1.0.1"}},
+		{name: "flag=value form", args: []string{"v1.0.1", "--restore-backup=/backups/x"}},
+		{name: "value that looks like a flag", args: []string{"v1.0.1", "--restore-backup", "-odd-name"}},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			fs := newFlagSet("downgrade")
+			o := addCommonFlags(fs)
+			rb := fs.String("restore-backup", "", "backup dir")
+			rest, err := parseArgs(fs, c.args)
+			if err != nil {
+				t.Fatalf("parseArgs(%q) failed: %v", c.args, err)
+			}
+			if len(rest) != 1 || rest[0] != "v1.0.1" {
+				t.Fatalf("parseArgs(%q) positionals = %q, want exactly [v1.0.1]", c.args, rest)
+			}
+			if *rb != "/backups/x" && *rb != "-odd-name" {
+				t.Errorf("parseArgs(%q) --restore-backup = %q, want the value to survive", c.args, *rb)
+			}
+			if strings.Contains(c.name, "dry-run") && !o.dryRun {
+				t.Errorf("parseArgs(%q) dropped --dry-run", c.args)
+			}
+		})
+	}
+}
+
+// TestParseArgsKeepsTheDoubleDashTerminator pins the escape hatch: everything
+// after `--` is positional, even if it starts with a dash.
+func TestParseArgsKeepsTheDoubleDashTerminator(t *testing.T) {
+	fs := newFlagSet("restore")
+	_ = addCommonFlags(fs)
+	fs.String("restore-backup", "", "")
+	rest, err := parseArgs(fs, []string{"--", "--not-a-flag"})
+	if err != nil {
+		t.Fatalf("parseArgs failed: %v", err)
+	}
+	if len(rest) != 1 || rest[0] != "--not-a-flag" {
+		t.Fatalf("positionals = %q, want [--not-a-flag]", rest)
 	}
 }
 

@@ -1,80 +1,55 @@
 # VEYLIX - ACTIVE CONTEXT
 
-**Updated:** 2026-12-05 | **Mode:** Act | **Last shipped:** D-147
-(**the backup script no longer lies, and the tree is LF**) | **Next release:** v1.0.2
+**Updated:** 2026-12-05 | **Mode:** Act | **Shipped:** v1.0.2 (tag `v1.0.2`) | **Next:** v1.0.3
 
-**Install status:** live on `dnj-vm-3` (Ubuntu 24.04, 3X-UI running) - v1.0.1
-installed, `veylixd` + `caddy` + `x-ui` all active, `/api/ready` 200, Super Admin
-signs in at **`/staff/login`**.
+**Install status:** live on `dnj-vm-3` (Ubuntu 24.04, 3X-UI running). **v1.0.2**, upgraded
+by `vey update` itself. `veylixd` + `caddy` + `x-ui` active, `readiness=200`. Staff sign in
+at **`/staff/login`**.
 
-**Gate status:** selftest **188 PASS / 0 FAIL** | t23 **8/8** | backend
-**17/17 packages** | lint 0 errors | audit OK.
+**Gate status:** selftest **188 PASS / 0 FAIL** | t23 **8/8** | backend **17/17 packages** |
+gofmt/vet/build clean | lint 0 errors | audit OK.
 
-## The headline
+## What the one-liner + menu now do, measured on the host
 
-**`deploy/veylix-backup.sh` exited 1 after a successful backup and left the
-service down.** One line - an `EXIT` trap reading a `local` variable that no
-longer existed - meant `update`, `downgrade` and `rollback` were blocked on
-**every host**, and the command you run *because something is wrong* stopped the
-platform. Fixed and verified live: `EXIT=0`, service `active`, `readiness=200`.
+`vey update` v1.0.1 -> v1.0.2 ran end to end: backup ok, download ok, checksum ok, swap,
+restart, readiness ok. `vey backup` exits 0 and leaves the service UP. `sudo vey` draws the
+box menu with a live health line. `vey list` works. `vui` / `v-ui` / `veylix` resolve and
+`x-ui` is untouched. `vey uninstall --dry-run` is correct.
 
-Full write-up: `DECISIONS.md` D-145 | ledger IL-145.
+## The four defects that made this look impossible
 
-## What is fixed but NOT yet on the server
-
-Everything below is in the tree and unreleased. **v1.0.2 is the release that puts
-it on the host.**
-
-| Fix | Symptom it removes |
-|---|---|
-| D-143 - `VEYLIX_REPO` placeholder | `vey update` -> `github.com/your-org/veylix` -> 404 |
-| D-141 - `doctor` false alarm | fresh install exits 1 |
-| D-142 - `:80` in the base URL | sign-in 403 |
-| D-144 - `ports` claimed https | a URL that cannot connect |
-| D-145 - backup exit code | **update/downgrade blocked; service left down** |
-| D-146 - CRLF tree | `$'\r': command not found` from a bundle |
-| Menu (theme/statusline/list) | no box, no health line, no `list` |
-| `vui` / `v-ui` / `veylix` | the owner's `v-ui` typed nothing |
-
-## The owner''s actual words, and the answer
-
-> *"ko bn v-ui kiala gahala server ekedi menu eka open karnna benuwa mokuth enne nane"*
-
-**`v-ui` was never a command.** The menu is `sudo vey` - and it was working the
-whole time. Guessing a name is the first thing anyone does, so the installer now
-creates `vui`, `v-ui` and `veylix` as symlinks, an unknown word gets
-*"did you mean ..."* plus a pointer to `vey list`, and `vey list` enumerates
-everything. It must never shadow `x-ui` - that belongs to 3X-UI.
+| # | Defect | Effect |
+|---|---|---|
+| D-145 | `veylix-backup.sh` EXIT trap read a `local` | exited 1 after success AND left the service DOWN -> update/downgrade/rollback blocked everywhere |
+| D-143 | `VEYLIX_REPO` placeholder, never read by the CLI | `update` fetched `github.com/your-org/veylix` -> 404 |
+| D-146 | every shell script was CRLF | `$'\r': command not found` from any bundle built from the tree |
+| D-148 | `parseArgs` used `fs.Parse` verbatim | `downgrade v1.0.1 --restore-backup <dir>` refused its own printed form |
 
 ## Lessons that should outlive this session
 
-- **A guard that can never pass blocks the feature it guards.** The backup
-  "safety check" had never once succeeded. Nothing tested that it *could*.
-- **Test the exit code, not the output.** The script printed `backup complete`.
-  It was still broken.
-- **A comment is not a gate.** CRLF was documented in `docs/INSTALL.md` last
-  session and came back within one. T25 exists because of that.
-- **Two different `403`s, two different causes.** Read the body (D-142).
-- **Check which portal the page is before debugging auth.** `/login` is the
-  customer portal; staff use `/staff/login`.
+- **A guard that can never pass blocks the feature it guards.** The backup "safety check"
+had never once succeeded.
+- **Test the exit code, not the output.** The script printed `backup complete`. It was broken.
+- **A gate can pass against corrupted expectations.** T23's ellipsis asserted the mojibake
+because the test file held the same wrong bytes. Now it names U+2026 and rejects mojibake.
+- **A comment is not a gate.** CRLF was documented last session and returned within one. T25.
 
 ## Next, in order
 
-1. **Publish v1.0.2** with the fixed `deploy/veylix-backup.sh` in the bundle.
-2. One-liner on the host -> confirm `sudo vey` box menu, `sudo v-ui`, `vey list`,
-   `vey versions` reading the real feed, `vey backup` at exit 0.
-3. Then and only then: real `update`, real `downgrade --restore-backup`,
-   `uninstall` (keep data) + reinstall.
-4. **A domain for TLS** - `vey cert` correctly refuses a bare IP. Owner''s call.
+1. Cut **v1.0.3** so the `parseArgs` fix reaches a release (the binary on the host currently
+has it only via a hand-copied `/tmp/vey103`).
+2. Real `downgrade` (not just `--dry-run`) to v1.0.1 and back.
+3. `vey uninstall` (keep data) -> confirm data intact -> one-liner -> confirm restore.
+4. **A domain for TLS** - `vey cert` correctly refuses a bare IP. Owner call.
 5. **Rotate the SSH key** pasted into chat earlier.
 
 ## Standing facts
 
-- **There is no Git repository** in this workspace. Review by reading files.
-- **Memory lives in `docs/cline/activeContext.md` and `progress.md`.**
+- **No `git init`.** The repo exists (`origin` = `janith-15/Veylix-1`); never reset it.
 - **`./veylix-ui demo/` is a separate application.** Never cite it for Veylix.
-- `go test -race` is **BLOCKED** here (no C compiler). Report BLOCKED.
-- `bash` is `C:\Program Files\Git\bin\bash.exe`. PowerShell mangles complex
-  remote scripts - base64 the script and pipe it to `bash -s`.
-- **Never edit a file with PowerShell `-replace` on a decorated tree.** It
-  dropped an em-dash and took a restore to fix. Use the editor tool.
+- `go test -race` is **BLOCKED** (no C compiler). Report BLOCKED, never PASS.
+- `bash` is `C:\Program Files\Git\bin\bash.exe`. Run Windows->Linux text work through it.
+- **Never round-trip a decorated file through PowerShell.** `-replace` + `Out-File` dropped an
+  em-dash and box-drawing characters into mojibake that a test then asserted as correct.
+  Use the editor tool, or `git show > file` inside bash.
+- Pipe complex remote scripts as base64: `echo $B64 | base64 -d | bash`.
